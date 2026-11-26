@@ -13,8 +13,7 @@ This single file runs the whole analytical pipeline from the raw Kaggle data:
     PART 7  Complaint analysis                            (PDF Part 4)
     PART 8  Limitations                                   (Q&A)
 
-It follows the same methods and settings as sentiment_pipeline.py (scope: English
-and Tagalog/Taglish; Bisaya reviews are dropped), so the results match it. It only
+Scope: English and Tagalog/Taglish; Bisaya reviews are dropped. It only
 writes the experiment cache to output/midterm_demo/. The cache is reused only if
 this file and the training data are unchanged since it was saved.
 
@@ -26,8 +25,8 @@ Needs: pandas numpy scikit-learn afinn  (+ kagglehub if no data/raw)
 import hashlib
 import re
 import sys
+import importlib.metadata
 import time
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -43,11 +42,10 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 
-warnings.filterwarnings("ignore")
-pd.set_option("display.width", 160)
+pd.set_option("display.width", 160)   # warnings are left ON so real problems stay visible
 
 # =============================================================================
-# SETTINGS  (same values as the project's config.py)
+# SETTINGS  (every value the script uses is set here)
 # =============================================================================
 PROJECT_DIR = Path(__file__).resolve().parent
 RAW_DIR = PROJECT_DIR / "data" / "raw"
@@ -81,8 +79,8 @@ LEXICON_DIR = PROJECT_DIR / "81_lang_lexicon" / "sentiment-lexicons"
 TL_POSITIVE_FILE = LEXICON_DIR / "positive_words_tl.txt"
 TL_NEGATIVE_FILE = LEXICON_DIR / "negative_words_tl.txt"
 
-# Manual label check sheet written by sentiment_pipeline.py (read only here).
-LABEL_SHEET = PROJECT_DIR / "output" / "02_dataset" / "label_check_sample.csv"
+# Manual label check: 99 reviews (33 per class) labelled by hand from the text only.
+LABEL_SHEET = PROJECT_DIR / "output" / "02_dataset" / "label_check_sample_labeled.csv"
 
 
 # =============================================================================
@@ -204,6 +202,12 @@ usable_stores = store_counts[store_counts >= MIN_REVIEWS_PER_BRANCH].index.get_l
 df["branch_usable"] = df["StoreId"].isin(usable_stores)
 df = df.reset_index(drop=True)
 
+# Part 7 compares branches by name, so every branch name must belong to exactly one store.
+stores_per_name = df.groupby("Branch")["StoreId"].nunique()
+if (stores_per_name > 1).any():
+    raise SystemExit("These branch names belong to more than one store - rename them before "
+                     f"the branch analysis: {list(stores_per_name[stores_per_name > 1].index)}")
+
 print(f"  {BRAND} stores found: {len(stores)}\n")
 for step, n in steps.items():
     print(f"    {step:<42} {n:>8,}")
@@ -218,10 +222,10 @@ print(f"  Branches: {df['StoreId'].nunique()} ({df.loc[df.branch_usable, 'StoreI
       f"with >= {MIN_REVIEWS_PER_BRANCH} reviews)")
 
 # Manual check of the star-rating labels: 99 reviews (33 per class) labelled by hand from
-# the text only. The sheet is created by sentiment_pipeline.py; here it is only read.
+# the text only (star columns hidden while labelling). The sheet is only read here.
 print("\n  Manual label check (star label vs. label from reading the text):")
 if not LABEL_SHEET.exists():
-    print("    Sheet not created yet - run sentiment_pipeline.py once to create it.")
+    print(f"    Labelled sheet not found: {LABEL_SHEET.name}")
 else:
     sheet = pd.read_csv(LABEL_SHEET, encoding="utf-8-sig")
     manual = sheet["manual_label"].fillna("").astype(str).str.strip().str.capitalize()
@@ -232,7 +236,13 @@ else:
         star = sheet["star_label"]
         print(f"    {len(sheet)} reviews | agreement {(star == manual).mean():.1%} | "
               f"Cohen's kappa {cohen_kappa_score(star, manual, labels=LABELS):.2f} "
-              "(> 0.60 = substantial)")
+              "(0.41-0.60 moderate, 0.61-0.80 substantial)")
+        by_class = (star == manual).groupby(star).mean().reindex(LABELS)
+        print("    Agreement by star label: "
+              + ", ".join(f"{k} {v:.0%}" for k, v in by_class.items()))
+        print("    Rows = star label, columns = our label:")
+        table = pd.crosstab(star, manual).reindex(index=LABELS, columns=LABELS, fill_value=0)
+        print("    " + table.to_string().replace("\n", "\n    "))
 
 
 
@@ -416,9 +426,15 @@ X_train = train["text_clean"].to_numpy()
 y_train = train["sentiment"].to_numpy()
 cache = OUT_DIR / "cv_results.csv"
 cache_key_file = OUT_DIR / "cv_results.key"
-# The cache is only valid for this exact code and training data: any edit to this file
-# or change in the data gives a new key, and the experiments run again.
+# The cache is only valid for the exact inputs of the experiments: this file, the training
+# data, the Tagalog lexicon files and the library versions. If any of them changes, the
+# key changes and the experiments run again.
+library_versions = [f"{pkg} {importlib.metadata.version(pkg)}"
+                    for pkg in ("scikit-learn", "numpy", "pandas", "afinn")]
 cache_key = hashlib.sha256("\n".join([Path(__file__).read_text(encoding="utf-8"),
+                                      TL_POSITIVE_FILE.read_text(encoding="utf-8"),
+                                      TL_NEGATIVE_FILE.read_text(encoding="utf-8"),
+                                      *library_versions,
                                       *train["text_key"], *train["sentiment"]])
                            .encode("utf-8")).hexdigest()
 cache_valid = (cache.exists() and cache_key_file.exists()
@@ -519,8 +535,13 @@ print(pd.DataFrame(cm, index=LABELS, columns=LABELS).to_string())
 part("Part 7 - Complaint analysis")
 
 # Complaint corpus: negative, not the rider's fault, from branches with enough reviews.
+# A review whose rider rating is MISSING is kept (it is not marked rider-blamed); the
+# check after the themes below shows whether those reviews look like hidden rider problems.
 complaints = df[(df["sentiment"] == "Negative") & ~df["rider_blamed"] & df["branch_usable"]].copy()
-print(f"  {len(complaints):,} complaints from {complaints['Branch'].nunique()} branches")
+complaints["rider_missing"] = pd.to_numeric(complaints["rider"], errors="coerce").isna()
+print(f"  {len(complaints):,} complaints from {complaints['Branch'].nunique()} branches "
+      f"({complaints['rider_missing'].sum():,} = {complaints['rider_missing'].mean():.0%} "
+      "have no rider rating)")
 
 # Level 1 - most frequent complaint terms (1-3 word phrases in >= 3 reviews).
 GENERIC = {"order", "orders", "ordered", "ordering", "food", "foods", "jollibee", "jolibee",
@@ -675,6 +696,16 @@ print(terms.head(15)[["term", "reviews"]].to_string(index=False))
 print("\n  Theme share of all complaints:")
 print(chain_rate.sort_values(ascending=False).map("{:.1%}".format).to_string())
 print(f"  (no theme matched: {(complaints[theme_names].sum(axis=1) == 0).mean():.1%})")
+
+# Complaints without a rider rating are kept as branch complaints. If they were really
+# rider problems, they would mention late delivery MORE often than rider-rated complaints.
+print("\n  Do complaints WITHOUT a rider rating look like hidden rider problems?")
+by_rider = complaints.groupby("rider_missing")[theme_names].mean().T
+by_rider.columns = [{True: "No rider rating", False: "Rider rated 3-5"}[c] for c in by_rider.columns]
+print(by_rider[["No rider rating", "Rider rated 3-5"]]
+      .loc[["Late delivery", "Missing item", "Wrong order", "Cold food"]]
+      .map("{:.1%}".format).to_string())
+print("  >> If 'Late delivery' is not higher without a rider rating, keeping them is reasonable.")
 print(f"\n  Branch priorities (notable = lift > {NOTABLE_LIFT} with >= {MIN_THEME_HITS} complaints):")
 print(priorities.head(10).to_string(index=False, float_format="{:.2f}".format))
 print(f"  >> {(priorities['lift'] > NOTABLE_LIFT).sum()} of {len(priorities)} branches have a notable "
@@ -693,6 +724,7 @@ print("  - Labels come from star ratings, not from reading the text; 3-star revi
 print("    A hand-labelled sample of 99 reviews checks how far the star labels can be trusted (Part 2).")
 print("  - Scope is English and Tagalog/Taglish: Bisaya reviews are dropped by a word list,")
 print("    which can miss a few mixed reviews.")
+print("  - Many complaints have no rider rating; they are kept as branch complaints (checked in Part 7).")
 print("  - Hyper-parameters are fixed (alpha = 1.0, C = 1.0), not tuned.")
 print("  - Complaint themes are keyword regexes, not validated by hand; some complaints get no theme.")
 print("  - The Tagalog lexicon baseline is machine-built and noisy (e.g. 'pagkain' counts as positive).")

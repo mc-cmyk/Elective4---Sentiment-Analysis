@@ -24,7 +24,6 @@ Kaggle [`bwandowando/food-panda-restaurant-reviews`](https://www.kaggle.com/data
 |---|---|---|
 | `ph_reviews_2025.csv` | 212,005 | review text, `overall` and `rider` stars |
 | `ph_restos_2025.csv`  | 12,409  | store name, city |
-| `restos.csv`          | legacy store table | shape/missing/duplicates check in step 01 only |
 
 - **Labels from stars:** 1–2 → Negative, 3 → Neutral, 4–5 → Positive.
 - **Jollibee subset:** 6,490 reviews from 35 branches; 6,287 after dropping 168
@@ -32,30 +31,37 @@ Kaggle [`bwandowando/food-panda-restaurant-reviews`](https://www.kaggle.com/data
 - **Split:** stratified 80/20 into train 5,029 and test 1,258, identical texts
   kept on one side.
 
-Put the three CSVs in `data/raw/`. This folder is read-only, and nothing writes
-to it. If it is empty, the pipeline reads Kaggle's cached copy through `kagglehub`.
+Put the CSVs in `data/raw/`. This folder is read-only, and nothing writes to it.
+If it is empty, the script downloads Kaggle's copy through `kagglehub`.
 The Tagalog lexicon (Chen & Skiena, 2014) is read from `81_lang_lexicon/`.
-Everything generated goes to `output/`, one subfolder per step (`02_dataset/`,
-`03_split/`, `04_training/`, `05_evaluation/`, `06_complaints/`).
 
 ## Run
 ```
 pip install -r requirements.txt
-python sentiment_pipeline.py     # ~2 min
+python midterm_demonstration_.py              # ~2 min the first time
+python midterm_demonstration_.py --pause      # stop between parts while presenting
+python midterm_demonstration_.py --rerun-cv   # force the experiments to run again
 ```
-`sentiment_pipeline.py` holds the whole process, in order:
-1. Inspect the raw data
-2. Build the dataset: Jollibee filter, star labels, drop Bisaya + near-duplicate spam
-2b. Manual label check: writes a 99-review sheet (`output/02_dataset/label_check_sample.csv`)
-   on the first run; once `manual_label` is filled in, reports agreement and Cohen's kappa
-3. Stratified 80/20 split
-4. Experiments: proposed 24-config grid (+3 extra word+char, AFINN, AFINN+Tagalog,
-   majority baselines); final model = best macro-F1 of the 24
-5. Held-out test evaluation
-6. Complaint terms, themes and branch priorities
+`midterm_demonstration_.py` holds the whole process, in 8 parts:
+1. Load and inspect the raw data
+2. Prepare the dataset: Jollibee filter, star labels, drop Bisaya + near-duplicate
+   spam, and the manual label check (`output/02_dataset/label_check_sample_labeled.csv`,
+   99 hand-labelled reviews: agreement and Cohen's kappa)
+3. Text preprocessing (normalize, tokenize, keep negations)
+4. Stratified, text-grouped 80/20 split
+5. Experiments: proposed 24-config grid (+3 extra word+char, AFINN, AFINN+Tagalog,
+   majority baselines), 5-fold CV; final model = best macro-F1 of the 24
+6. Final model and held-out test evaluation
+7. Complaint terms, themes, rider-rating check and branch priorities
+8. Limitations
 
-Each step prints the numbers to present. All settings are in the CONFIGURATION
-section at the top of the file.
+Each part prints the numbers to present. All settings are in the SETTINGS section
+at the top of the file. The experiment results are cached in `output/midterm_demo/`
+and reused only while the script, training data, lexicon files and library
+versions are unchanged.
+
+Guides: `Code_Line_by_Line_Guide.pdf` (every line explained) and
+`Libraries_Guide.pdf` (every library explained).
 
 The Streamlit dashboard is parked outside the project (`../Elect4-sentimenAnalysis_parked/dashboard/`)
 until the visualization phase; this phase covers the analysis process only.
