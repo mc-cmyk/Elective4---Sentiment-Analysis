@@ -1,25 +1,8 @@
-"""
-ReviewLens - Midterm System Progress Demonstration  (ONE self-contained file)
-
-This single file runs the whole analytical pipeline from the raw Kaggle data:
-
-    PART 1  Load and inspect the raw data                 (PDF Part 2)
-    PART 2  Prepare the dataset (filter, label, clean)    (PDF Part 2)
-            + manual check of the star-rating labels
-    PART 3  Text preprocessing                            (PDF Part 2)
-    PART 4  Train / test split                            (PDF Part 3)
-    PART 5  Experiments: 5-fold CV of all models          (PDF Part 3)
-    PART 6  Final model + held-out test evaluation        (PDF Part 4)
-    PART 7  Complaint analysis                            (PDF Part 4)
-    PART 8  Limitations                                   (Q&A)
-
+"""""
 Scope: English and Tagalog/Taglish; Bisaya reviews are dropped. It only
 writes the experiment cache to output/midterm_demo/. The cache is reused only if
 this file and the training data are unchanged since it was saved.
 
-Run:   python midterm_demonstration_.py
-       --pause     wait for Enter between parts (for presenting)
-       --rerun-cv  re-run the experiments even if valid cached results exist
 Needs: pandas numpy scikit-learn afinn  (+ kagglehub if no data/raw)
 """
 import hashlib
@@ -716,18 +699,4 @@ biggest = branch_size.sort_values(ascending=False).head(12).index
 print(lift.loc[biggest].round(2).to_string())
 
 
-# #############################################################################
-# PART 8 - LIMITATIONS
-# #############################################################################
-part("Part 8 - Limitations and next steps")
-print("  - Labels come from star ratings, not from reading the text; 3-star reviews are noisy.")
-print("    A hand-labelled sample of 99 reviews checks how far the star labels can be trusted (Part 2).")
-print("  - Scope is English and Tagalog/Taglish: Bisaya reviews are dropped by a word list,")
-print("    which can miss a few mixed reviews.")
-print("  - Many complaints have no rider rating; they are kept as branch complaints (checked in Part 7).")
-print("  - Hyper-parameters are fixed (alpha = 1.0, C = 1.0), not tuned.")
-print("  - Complaint themes are keyword regexes, not validated by hand; some complaints get no theme.")
-print("  - The Tagalog lexicon baseline is machine-built and noisy (e.g. 'pagkain' counts as positive).")
-print("  - Bag-of-words ignores word order and sarcasm; one brand on one platform only.")
-print("  - Next: feed the model and branch priorities into the dashboard.")
-print(f"\n  Experiment results cached in {OUT_DIR}")
+
