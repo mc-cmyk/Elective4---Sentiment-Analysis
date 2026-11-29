@@ -164,14 +164,21 @@ steps["Bisaya reviews removed"] = len(df)
 
 # 6. Copy-paste spam: identical long texts (>= 4 words). Short repeats like "good" are real opinions.
 # (normalize() is defined in Part 3; it lowercases, removes URLs and squashes "soooo" -> "soo".)
+# Finds web links.  "http" + optional "s" + "://" then \S+ (everything up to the next space),
+#                   OR "www." then everything up to the next space.
+#   "see https://foo.com/x ok" -> finds "https://foo.com/x"
 _URL_RE = re.compile(r"https?://\S+|www\.\S+")
+
+# Finds a character repeated 3+ times in a row.  (.) grabs any one character,
+# \1 means "that same character again", {2,} means "2 or more more times".
+#   "soooo good" -> finds "oooo"
 _REPEAT_RE = re.compile(r"(.)\1{2,}")
 
 
 def normalize(text):
     text = str(text).lower()
-    text = _URL_RE.sub(" ", text)
-    return _REPEAT_RE.sub(r"\1\1", text)
+    text = _URL_RE.sub(" ", text)              # replace links with a space
+    return _REPEAT_RE.sub(r"\1\1", text)       # keep only 2 copies: "soooo" -> "soo"
 
 
 df["text_key"] = df["text_clean"].map(normalize).str.strip()
@@ -256,12 +263,20 @@ TAGALOG_STOPWORDS = {
 }
 STOPWORDS = frozenset((set(ENGLISH_STOP_WORDS) | TAGALOG_STOPWORDS) - NEGATIONS)
 
-_APOS_RE = re.compile(r"['’`]")                                   # didn't -> didnt
-_EMOJI_MODIFIERS_RE = re.compile(r"[\U0001F3FB-\U0001F3FF\ufe0e\ufe0f\u200d]")   # skin tones etc.
+_APOS_RE = re.compile(r"['’`]")   # any apostrophe ' ’ ` -> removed, so "didn't" becomes "didnt"
+# Invisible emoji add-ons (skin-tone colours, joiners), removed so 👍🏽 and 👍 count as the same.
+# [ ... ] means "any ONE of these characters"; A-B inside it is a range.
+_EMOJI_MODIFIERS_RE = re.compile(r"[\U0001F3FB-\U0001F3FF\ufe0e\ufe0f\u200d]")
+# Unicode ranges where emoji live (smileys, hands, food, symbols ...).
 _EMOJI = (
     r"\U0001F300-\U0001F5FF\U0001F600-\U0001F64F\U0001F680-\U0001F6FF"
     r"\U0001F900-\U0001F9FF\U0001FA70-\U0001FAFF\u2600-\u27bf\u2b50\u2b55"
 )
+# One token = a word OR a single emoji.
+#   [a-z0-9ñ]+   one or more letters/digits in a row (+ means "one or more")  -> a word
+#   |            OR
+#   [{_EMOJI}]   exactly one emoji
+#   "not good 😡😡" -> ["not", "good", "😡", "😡"]
 _TOKEN_RE = re.compile(rf"[a-z0-9ñ]+|[{_EMOJI}]")
 
 
@@ -363,11 +378,29 @@ def read_word_list(path):
 
 
 class LexiconBaseline:
-    """Lexicon baseline: sum of word scores (>0 Positive, <0 Negative, 0 Neutral). Nothing to learn.
+    """Lexicon baseline: no training. Each known word has a score, and we add them up.
 
-    AFINN scores English words. With tagalog=True, each word in the Tagalog positive/negative
-    list adds +1/-1, unless AFINN already scores it (the list contains some English words)."""
+    How a review is scored:
+      1. English words get their AFINN score, from -5 (very negative) to +5 (very positive).
+         Example: good = +3, bad = -3.
+      2. Only if tagalog=True: each word in the Tagalog POSITIVE list adds +1, and each
+         word in the Tagalog NEGATIVE list adds -1. Example: masarap = +1, pangit = -1.
+         Words AFINN already scored are skipped here, because the Tagalog lists also
+         contain some English words ("good") and we must not count them twice.
+      3. Total > 0 -> Positive,  total < 0 -> Negative,  total = 0 -> Neutral.
 
+    Example with tagalog=True:  "good food, pero mabagal"
+      good (+3, AFINN) + mabagal (-1, Tagalog list) = +2  -> Positive
+
+    Known weaknesses (why this is only a baseline, not our final model):
+      - Words missing from both lists count as 0 ("sarap" and "malamig" are not in them).
+      - Tagalog negation is not handled: "hindi masarap" = hindi (-1) + masarap (+1) = 0
+        -> Neutral, although it is clearly negative.
+      - Mixed reviews often cancel out to 0 and get labelled Neutral.
+    """
+
+    # A word = one or more letters a-z (or ñ) in a row. Digits, spaces, punctuation and
+    # emoji split words apart.   "ang sarap!! 10/10" -> ["ang", "sarap"]
     _WORD_RE = re.compile(r"[a-zñ]+")
 
     def __init__(self, tagalog=False):
@@ -379,7 +412,8 @@ class LexiconBaseline:
 
     def score(self, text):
         norm = normalize(text)
-        words = [w for w in self._WORD_RE.findall(norm) if w not in self.afinn_words]
+        all_words = self._WORD_RE.findall(norm)        # findall = list of every match
+        words = [w for w in all_words if w not in self.afinn_words]
         tagalog = sum(w in self.tl_pos for w in words) - sum(w in self.tl_neg for w in words)
         return self.afinn.score(norm) + tagalog
 
@@ -550,112 +584,148 @@ terms = pd.DataFrame({"term": counter.get_feature_names_out(), "reviews": (X > 0
                       "count": X.sum(0).A1})
 terms = terms[terms["term"].map(is_useful_term)].sort_values(["reviews", "count"], ascending=False).head(50)
 
-# Level 2 - complaint themes with regular expressions (English and Tagalog spellings).
-ITEMS = r"""(gravy|gravi|rice|kanin|kan-?on|drinks?|fries|spaghetti|spag|sauce|ketchup
-    |catsup|utensils?|cutler(y|ies)|spoons?|forks?|tissues?|straws?|ice|ice\s*cream
-    |sundaes?|coke|float|toy|burgers?|yumburger|burger\s*steak|chicken|chiken|nuggets
-    |dessert|cheese|patty|pie|soup|macaroni|condiments?|hotdog|pancake|iced\s+tea)"""
+# Level 2 - complaint themes found with keyword lists (English and Tagalog spellings).
+#
+# Each theme is a list of terms separated by commas or new lines. Simple rules:
+#   late             the whole word "late" (not "latest")
+#   forgot*          a word that STARTS with "forgot" (forgot, forgotten)
+#   so/too/very      any one of these words
+#   po?              an optional word ("wala po kasama" and "wala kasama" both match)
+#   #                any number (2, 30)
+#   ITEM             any food or extra in ITEMS below ("no gravy", "walang rice")
+#   took so? long    words in a row, separated by spaces
+ITEMS = """
+    gravy, gravi, rice, kanin, kanon, kan-on, drink, fries, spaghetti, spag, sauce, ketchup,
+    catsup, utensil, cutler, spoon, fork, tissue, straw, ice, ice cream, icecream, sundae, coke,
+    float, toy, burger, yumburger, burger steak, burgersteak, chicken, chiken, nuggets, dessert,
+    cheese, patty, pie, soup, macaroni, condiment, hotdog, pancake, iced tea
+"""
+NO = "no/wala/walang/wla"
 THEMES = {
-    "Missing item": r"""
-        \bmissing\b | \bkulang\b | \bincomplete\b | \black(ing)?\b
-        | \bforg[eo]t | \bnakalimutan | \bnaiwan
-        | \b(kulangan|kompletohin|kumpleto)
-        | \bwala\b | \bwala\s+(po|man|nga)\b
-        | \b(no|walang?|wla)\s+
-          (po(ng)?\s+|yung\s+|ung\s+|man\s+lang\s+|pang?\s+|na\s+)?""" + ITEMS + r"""
-        | \b(doesn'?t|don'?t|didn'?t)\s+have\s+(any\s+|my\s+)?""" + ITEMS + r"""
-        | \bonly\s+(\d+|one|two|three)\b | \bonly\s+(got|received|delivered|arrived|came)
-        | \b(\d+|isa)\s*(pcs?\s+)?lang\b
-        | \b(weren'?t|wasn'?t|not)\s+(been\s+)?includ | \bno\s+cutlery
-        | \b(hindi|di|d|wala)\s+(po\s+)?(kasama|kasali|sinama|naisama)
-        | \b(wala|hindi|di|d)\b.{0,25}\b(recieve|receive|natanggap)
-        | \b(didn'?t|did\s+not|never)\s+(receive|include|give|get|come|arrive)
-        | \bnot\s+(included|received|delivered|complete)\b
-        | \b(hindi|di|wala)\s+(dumating|nakarating|naibigay|binigay|kasama|sinama|nilagay)
-        | \bnever\s+(arrived|came)\b
+    "Missing item": f"""
+        missing, kulang, incomplete, lack, lacking, forgot*, forget*, nakalimutan*, naiwan*,
+        kulangan*, kompletohin*, kumpleto*, wala, no cutlery,
+        {NO} po/pong/yung/ung/pa/pan/pang/na? ITEM,
+        {NO} man lang ITEM,
+        doesn't/doesnt/don't/dont/didn't/didnt have any/my? ITEM,
+        only #/one/two/three,
+        only got*/received*/delivered*/arrived*/came*,
+        weren't/werent/wasn't/wasnt/not been? includ*,
+        hindi/di/d/wala po? kasama*/kasali*/sinama*/naisama*,
+        didn't/didnt/never receive*/include*/give*/get*/come*/arrive*,
+        did not receive*/include*/give*/get*/come*/arrive*,
+        not included/received/delivered/complete,
+        hindi/di/wala dumating*/nakarating*/naibigay*/binigay*/kasama*/sinama*/nilagay*,
+        never arrived/came
     """,
-    "Wrong order": r"""
-        \bwrong\b | \bmali\b | \bmaling\b | \bnot\s+what\s+i\s+order
-        | \binstead\s+of\b | \bdifferent\s+(order|item|flavor|size)
-        | \bibang\s+(order|item|flavor) | \bnapalitan\b | \bpinalitan\b
-        | \b(didn'?t|did\s+not|don'?t|do\s+not|never|not)\s+follow
-        | \b(hindi|di|wala)\s+(sinunod|sinusunod|sinundan)
-        | \bignored?\s+(my\s+|the\s+|our\s+)?(request|instruction|note)
-        | \brequest(ed)?\b.{0,40}\b(but|pero|yet|instead)\b
-        | \binstructions?\b.{0,20}\b(not|ignored|wasn'?t)\b | \bincorrect\b
-        | \b(request|requested|requesting|noted?|notes|asked\s+for|specifically|sabi\s+ko)\b
-        | \b(thighs?|breast|legs?|drumsticks?|paa|pecho|petcho)\b
-        | \biba\s+(ang|yung|ung|pinadala|binigay|na)\b
-        | \b(i|we)\s+ordered\b.{0,40}\b(but|pero)\b.{0,30}
-          \b(received|got|gave|served|sent|delivered|dumating|binigay|pinadala)
-        | \b(you|they)\s+(served|sent|gave)\b
+    "Wrong order": """
+        wrong, mali, maling, incorrect, napalitan, pinalitan, instead of, not what i order*,
+        different order*/item*/flavor*/size*,  ibang order*/item*/flavor*,
+        didn't/didnt/don't/dont/never/not follow*,  did/do not follow*,
+        hindi/di/wala sinunod*/sinusunod*/sinundan*,
+        ignore/ignored my/the/our? request*/instruction*/note*,
+        request, requested, requesting, note, noted, notes, asked for, specifically, sabi ko,
+        thigh, thighs, breast, leg, legs, drumstick, drumsticks, paa, pecho, petcho,
+        iba ang/yung/ung/pinadala/binigay/na,
+        you/they served/sent/gave
     """,
-    "Late delivery": r"""
-        \blate\b | \bdelay(ed|s)?\b | \btook\s+(so\s+|too\s+|very\s+)?long
-        | \b(so|too|very)\s+long\b | \blong\s+(wait|time)\b | \bwait(ed|ing)\b
-        | \b(an?|one|two|three|\d+)\s*(hours?|hrs?|oras)\b | \bhours?\b
-        | \bslow\b | \bsluggish\b
-        | \b(ang\s*|an|napaka|sobrang\s*)?tagal\b | \bmatagal\b | \bnatagalan\b
-        | \bmabagal\b | \bbagal\b
-        | \bpinaghintay | \bhintay | \b\d+\s*(mins?|minutes)\b | \bminutes\b
-        | \bto+\s+lo+ng\b | \btoo\s+much\s+time\b | \btook\s+time\b
-        | \blong(er)?\s+(than|prep|preparing)\b | \bestimated\s+time\b
+    "Late delivery": """
+        late, delay, delayed, delays, slow, sluggish, waited, waiting, hour, hours, minutes,
+        tagal, antagal, angtagal, napakatagal, sobrangtagal, ang/an/napaka/sobrang tagal,
+        matagal, natagalan, mabagal, bagal, pinaghintay*, hintay*,
+        took so/too/very? long*,  so/too/very long,  long wait/time,  to/too long/loong,
+        a/an/one/two/three hour/hours/hr/hrs/oras,
+        too much time, took time, long/longer than/prep/preparing, estimated time
     """,
-    "Cold food": r"""
-        \bcold\b | \bmalamig\b | \blamig\b
-        | \b(not|hindi|di|wala)\s+(na\s+)?(hot|warm|mainit|init|inet)\b
-        | \bluke\s*warm\b | \broom\s+temp
+    "Cold food": """
+        cold, malamig, lamig, lukewarm, luke warm, room temp*,
+        not/hindi/di/wala na? hot/warm/mainit/init/inet
     """,
-    "Food quality": r"""
-        \bsoggy\b | \bstale\b | \bundercooked\b | \bovercooked\b | \braw\b | \bhilaw\b
-        | \bburnt?\b | \bsunog\b | \bnangingitim | \bmatigas\b | \btigas\b | \bhard\b
-        | \bdry\b | \bdried\b | \brubbery\b | \boily\b | \bmamantika\b | \bmantika
-        | \btasteless\b | \bbland\b | \bwalang\s+lasa | \bmatabang\b | \btabang\b
-        | \bsalty\b | \bmaalat\b | \balat\b | \bpanis | \bspoil | \bsira\b | \bsour\b
-        | \bmaasim\b | \bsmell | \bmabaho\b | \bbaho\b | \bnot\s+fresh\b | \breheat
-        | \btast(e|es|ed|y)\s+(bad|weird|off|old|funny|different|awful|terrible)
-        | \b(pangit|panget)\s+(ng\s+|ang\s+)?lasa
-        | \b(not|hindi|di)\s+(tasty|delicious|masarap|crispy|crunchy|malutong)
-        | \brancid\b | \bwatery\b | \bbulok\b | \bexpired\b | \bweeks?\s+old\b
-        | \bdisgusting\b | \bgross\b | \byuck | \bkadiri\b | \bnot\s+cooked
+    "Food quality": """
+        soggy, stale, undercooked, overcooked, raw, hilaw, burn, burnt, sunog, nangingitim*,
+        matigas, tigas, hard, dry, dried, rubbery, oily, mamantika, mantika*, tasteless, bland,
+        walang lasa*, matabang, tabang, salty, maalat, alat, panis*, spoil*, sira, sour, maasim,
+        smell*, mabaho, baho, not fresh, reheat*, rancid, watery, bulok, expired, week/weeks old,
+        disgusting, gross, yuck*, kadiri, not cooked*,
+        taste/tastes/tasted/tasty bad*/weird*/off*/old*/funny*/different*/awful*/terrible*,
+        pangit/panget ng/ang? lasa*,
+        not/hindi/di tasty*/delicious*/masarap*/crispy*/crunchy*/malutong*
     """,
-    "Small portion": r"""
-        \bsmall(er|est)?\b | \btiny\b | \bliit\b | \bmaliit\b | \bnapakaliit\b
-        | \bapakaliit\b | \bang\s*liit\b | \bsobrang\s+(ma)?liit\b | \bkonti\b
-        | \bkaunti\b | \bonti\b | \bdiet\s+size\b | \bpayat\b | \bportions?\b
-        | \bserving\b | \bskinny\b | \bthin\b | \bquantity\b
-        | \b(back|ribs?|wings?|pakpak|likod)\s+part | \bpuro\s+(back|pakpak|wings?|likod|ribs?|buto|bones?)
-        | \ball\s+(back|ribs?|wings?|bones?)\b | \bpuro\s+buto
+    "Small portion": """
+        small, smaller, smallest, tiny, liit, maliit, napakaliit, apakaliit, angliit, ang liit,
+        sobrang liit/maliit, konti, kaunti, onti, diet size, payat, portion, portions, serving,
+        skinny, thin, quantity,
+        back/rib/ribs/wing/wings/pakpak/likod part*,
+        puro back*/pakpak*/wing*/likod*/rib*/buto*/bone*,
+        all back/rib/ribs/wing/wings/bone/bones
     """,
-    "Staff & service": r"""
-        \bstaff\b | \bcrew\b | \bcashier\b | \bmanager\b | \brude\b | \battitude\b
-        | \bbastos\b | \bsuplad[ao]\b | \bservice\b | \bserbisyo\b | \bincompetent\b
-        | \bunprofessional\b | \bcareless | \bpabaya\b | \bwalang\s+(pakialam|pake)
-        | \b(no|not)\s+(response|reply|answer)| \bnot\s+answering\b
-        | \bcancel+(ed|ing|led)?\b | \bunavailable\b | \bout\s+of\s+stock\b
-        | \bnot\s+available\b | \bnotif(y|ied) | \bcoordinat
+    "Staff & service": """
+        staff, crew, cashier, manager, rude, attitude, bastos, suplado, suplada, service,
+        serbisyo, incompetent, unprofessional, careless*, pabaya, walang pakialam*/pake*,
+        no/not response*/reply*/answer*, not answering,
+        cancel, cancell, canceled, cancelled, canceling, cancelling,
+        unavailable, out of stock, not available, notify*, notified*, coordinat*
     """,
-    "Packaging": r"""
-        \bpackag | \bspill(ed|s|ing)?\b | \bspilt\b | \btapon\b | \bnatapon\b
-        | \btumapon\b | \bleak | \btagas\b | \btumagas\b | \bcontainers?\b
-        | \bbox(es)?\b | \blids?\b | \bsealed?\b | \bcrushed\b | \bsquish
-        | \bnayupi\b | \byupi\b | \bdurog\b | \bsabog\b | \bnagkalat\b | \bmessy\b
-        | \bnapisa\b | \bbasa\b | \bwet\b | \bcups?\b | \bbroken\b | \bseep
-        | \blalagyan\b | \bkarton\b
+    "Packaging": """
+        packag*, spill, spilled, spills, spilling, spilt, tapon, natapon, tumapon, leak*, tagas,
+        tumagas, container, containers, box, boxes, lid, lids, seal, sealed, crushed, squish*,
+        nayupi, yupi, durog, sabog, nagkalat, messy, napisa, basa, wet, cup, cups, broken, seep*,
+        lalagyan, karton
     """,
-    "Hygiene": r"""
-        \bhairs?\b | \bbuhok\b | \binsects?\b | \bipis\b | \bcockroach | \broach
-        | \blanggam\b | \bants?\b | \bflies\b | \bfly\b | \blangaw\b | \bdirty\b
-        | \bmadumi\b | \bmarumi\b | \bdumi\b | \bunsanitary\b | \bunhygienic\b
-        | \bforeign\s+(object|matter) | \buod\b | \bworms?\b | \bmold | \bamag\b
-        | \binsekto | \bbugs?\b
+    "Hygiene": """
+        hair, hairs, buhok, insect, insects, ipis, cockroach*, roach*, langgam, ant, ants, flies,
+        fly, langaw, dirty, madumi, marumi, dumi, unsanitary, unhygienic, foreign object*/matter*,
+        uod, worm, worms, mold*, amag, insekto*, bug, bugs
     """,
 }
+# A few patterns need "word ... (some characters) ... word", so they stay as regex.
+# .{0,25} means "any 0 to 25 characters in between".
+EXTRA_REGEX = {
+    "Missing item": [r"\b(wala|hindi|di|d)\b.{0,25}\b(recieve|receive|natanggap)",
+                     r"\b(\d+|isa)\s*(pcs?\s+)?lang\b"],
+    "Wrong order": [r"\brequest(ed)?\b.{0,40}\b(but|pero|yet|instead)\b",
+                    r"\binstructions?\b.{0,20}\b(not|ignored|wasn'?t)\b",
+                    r"\b(i|we)\s+ordered\b.{0,40}\b(but|pero)\b.{0,30}"
+                    r"\b(received|got|gave|served|sent|delivered|dumating|binigay|pinadala)"],
+    "Late delivery": [r"\b\d+\s*(hours?|hrs?|oras|mins?|minutes)\b"],
+}
+
+
+def split_terms(text):
+    """'a, b c,\\n d' -> ['a', 'b c', 'd']"""
+    return [t.strip() for t in text.replace("\n", ",").split(",") if t.strip()]
+
+
+def term_to_regex(term):
+    """Turn one simple term (rules above) into a regular expression."""
+    regex = r"\b"
+    for i, slot in enumerate(term.split()):
+        optional = slot.endswith("?")
+        choices = []
+        for word in slot.rstrip("?").split("/"):
+            if word == "ITEM":
+                choices.append(ITEM_REGEX)
+            elif word == "#":
+                choices.append(r"\d+\b")
+            elif word.endswith("*"):
+                choices.append(re.escape(word[:-1]))          # starts with ...
+            else:
+                choices.append(re.escape(word) + r"\b")      # whole word
+        group = "(?:" + "|".join(choices) + ")"
+        space = r"\s+" if i > 0 else ""
+        regex += f"(?:{space}{group})?" if optional else space + group
+    return regex
+
+
+# Items match the start of a word, so "drink" also covers "drinks".
+ITEM_REGEX = "|".join(term_to_regex(item + "*") for item in split_terms(ITEMS))
+
 # Lowercase and squash elongations ("lateeee" -> "late"). Python's re is used (not .str
 # methods) because pandas 3 string columns use a regex engine without back-references.
 theme_text = complaints["text_clean"].map(lambda t: _REPEAT_RE.sub(r"\1", str(t).lower()))
-for theme, pattern in THEMES.items():
-    rx = re.compile(pattern, re.VERBOSE)
+for theme, terms_text in THEMES.items():
+    patterns = [term_to_regex(t) for t in split_terms(terms_text)] + EXTRA_REGEX.get(theme, [])
+    rx = re.compile("|".join(patterns))
     complaints[theme] = theme_text.map(lambda t, rx=rx: bool(rx.search(t)))
 
 # Branch lift = branch theme rate / chain theme rate (1.0 = average, 2.0 = twice as common).
