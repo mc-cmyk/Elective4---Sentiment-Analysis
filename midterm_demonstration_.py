@@ -1,7 +1,8 @@
 """""
 Scope: English and Tagalog/Taglish; Bisaya reviews are dropped. It only
-writes the experiment cache to output/midterm_demo/. The cache is reused only if
-this file and the training data are unchanged since it was saved.
+writes the experiment cache to output/midterm_demo/ (and a blank label-check sheet
+if there is none yet). The cache is reused only if this file and the training data
+are unchanged since it was saved.
 
 Needs: pandas numpy scikit-learn afinn  (+ kagglehub if no data/raw)
 """
@@ -62,7 +63,8 @@ LEXICON_DIR = PROJECT_DIR / "81_lang_lexicon" / "sentiment-lexicons"
 TL_POSITIVE_FILE = LEXICON_DIR / "positive_words_tl.txt"
 TL_NEGATIVE_FILE = LEXICON_DIR / "negative_words_tl.txt"
 
-# Manual label check: 99 reviews (33 per class) labelled by hand from the text only.
+# Manual label check: 99 random reviews (33 per class) labelled by hand from the text only.
+LABEL_CHECK_PER_CLASS = 33
 LABEL_SHEET = PROJECT_DIR / "output" / "02_dataset" / "label_check_sample_labeled.csv"
 
 
@@ -212,12 +214,27 @@ print(f"  Branches: {df['StoreId'].nunique()} ({df.loc[df.branch_usable, 'StoreI
       f"with >= {MIN_REVIEWS_PER_BRANCH} reviews)")
 
 # Manual check of the star-rating labels: 99 reviews (33 per class) labelled by hand from
-# the text only (star columns hidden while labelling). The sheet is only read here.
+# the text only (star columns hidden while labelling).
+# Stratified random sample: 33 random reviews from each star label, then all 99 rows are
+# shuffled so the classes are mixed while labelling. The fixed SEED gives the same 99 every run.
+label_sample = (df.groupby("sentiment").sample(n=LABEL_CHECK_PER_CLASS, random_state=SEED)
+                  .sample(frac=1, random_state=SEED))
+
 print("\n  Manual label check (star label vs. label from reading the text):")
 if not LABEL_SHEET.exists():
-    print(f"    Labelled sheet not found: {LABEL_SHEET.name}")
+    # First run only: write the blank sheet. An existing sheet is never overwritten.
+    LABEL_SHEET.parent.mkdir(parents=True, exist_ok=True)
+    (label_sample[["uuid", "Branch", "text_clean", "rating", "sentiment"]]
+     .rename(columns={"sentiment": "star_label"})
+     .assign(manual_label="", notes="")
+     .to_csv(LABEL_SHEET, index=False, encoding="utf-8-sig"))
+    print(f"    Wrote {len(label_sample)} random reviews to {LABEL_SHEET.name} - "
+          "fill in manual_label and run again.")
 else:
     sheet = pd.read_csv(LABEL_SHEET, encoding="utf-8-sig")
+    same_sample = set(sheet["uuid"]) == set(label_sample["uuid"])
+    print(f"    Stratified random sample: {LABEL_CHECK_PER_CLASS} per class, seed {SEED} | "
+          f"labelled sheet matches this sample: {'yes' if same_sample else 'NO'}")
     manual = sheet["manual_label"].fillna("").astype(str).str.strip().str.capitalize()
     done = manual.isin(LABELS)
     if not done.all():
