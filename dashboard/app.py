@@ -153,7 +153,8 @@ with tabs[0]:
 
         with right:
             st.subheader("Word cloud")
-            st.caption("More frequently mentioned words appear larger.")
+            st.caption("More frequently mentioned words appear larger. "
+                       "Set the Sentiment filter to Negative to see complaint words.")
 
             review_text = view["text_clean"].dropna().astype(str)
             review_text = review_text[review_text.str.strip().ne("")]
@@ -164,6 +165,7 @@ with tabs[0]:
                 stopwords = set(STOPWORDS) | {
                     "jollibee", "foodpanda", "order", "ordered", "ordering",
                     "delivery", "delivered", "please", "thank", "thanks",
+                    "food", "item", "items", "branch", "store", "rider", "app",
                 }
 
                 cloud = WordCloud(
@@ -237,6 +239,27 @@ with tabs[1]:
             "share_of_chain_complaints": st.column_config.NumberColumn("Share of all complaints",
                                                                        format="%.1f%%"),
         })
+
+    st.subheader("Top 5 issues for one branch")
+    th_all = data["themes"]
+    issue_opts = [b for b in branches_in_view if b in set(th_all["Branch"])]
+    if issue_opts:
+        pick_issue = st.selectbox("Branch", issue_opts, key="top5_branch",
+                                  label_visibility="collapsed")
+        top5 = (th_all[th_all["Branch"] == pick_issue]
+                .sort_values("n_hits", ascending=False).head(5).copy())
+        top5["rate"] *= 100
+        st.dataframe(
+            top5[["theme_label", "n_hits", "rate", "lift"]],
+            hide_index=True,
+            column_config={
+                "theme_label": "Issue",
+                "n_hits": st.column_config.NumberColumn("Complaints"),
+                "rate": st.column_config.NumberColumn("% of branch complaints", format="%.0f%%"),
+                "lift": st.column_config.NumberColumn("Times the chain average", format="%.1f×"),
+            })
+    else:
+        st.info("None of the selected branches have complaint records.")
 
     st.subheader("Common phrases at one branch")
     tb = data["terms_branch"]

@@ -1,0 +1,11 @@
+--both
+
+$py = "C:\Users\Mc Marteen\AppData\Local\Programs\Python\Python313\python.exe"
+& $py .\midterm_demonstration_.py
+& $py -m streamlit run .\dashboard\app.py
+
+
+--dashboard
+
+$py = "C:\Users\Mc Marteen\AppData\Local\Programs\Python\Python313\python.exe"
+& $py -m streamlit run ".\dashboard\app.py"
