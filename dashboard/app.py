@@ -6,6 +6,8 @@ Run after steps 02-06:
 """
 import sys
 from pathlib import Path
+import matplotlib.pyplot as plt
+from wordcloud import STOPWORDS, WordCloud
 
 import numpy as np
 import pandas as pd
@@ -150,17 +152,35 @@ with tabs[0]:
             st.plotly_chart(style_fig(fig, 330))
 
         with right:
-            st.subheader("Monthly trend")
-            monthly = (view.groupby(["month", SENTIMENT_COL]).size()
-                       .rename("reviews").reset_index())
-            fig = px.line(monthly, x="month", y="reviews", color=SENTIMENT_COL,
-                          color_discrete_map=SENT_COLORS, markers=True,
-                          category_orders={SENTIMENT_COL: SENTIMENTS},
-                          labels={"month": "", "reviews": "Reviews", SENTIMENT_COL: ""})
-            fig.update_traces(line_width=2, marker_size=7,
-                              hovertemplate="%{x|%B %Y}: %{y} reviews<extra>%{fullData.name}</extra>")
-            fig.update_xaxes(tickformat="%b %Y", dtick="M2")
-            st.plotly_chart(style_fig(fig, 330))
+            st.subheader("Word cloud")
+            st.caption("More frequently mentioned words appear larger.")
+
+            review_text = view["text_clean"].dropna().astype(str)
+            review_text = review_text[review_text.str.strip().ne("")]
+
+            if review_text.empty:
+                st.info("No review text matches these filters.")
+            else:
+                stopwords = set(STOPWORDS) | {
+                    "jollibee", "foodpanda", "order", "ordered", "ordering",
+                    "delivery", "delivered", "please", "thank", "thanks",
+                }
+
+                cloud = WordCloud(
+                    width=1000,
+                    height=500,
+                    background_color="white",
+                    stopwords=stopwords,
+                    collocations=False,
+                    max_words=100,
+                    prefer_horizontal=0.9,
+                ).generate(" ".join(review_text))
+
+                fig, ax = plt.subplots(figsize=(12, 5))
+                ax.imshow(cloud, interpolation="bilinear")
+                ax.axis("off")
+                st.pyplot(fig)
+                plt.close(fig)
 
         st.subheader("Sentiment by branch")
         st.caption("Branches sorted by share of negative reviews, highest at the top.")
