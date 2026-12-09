@@ -785,5 +785,507 @@ print("\n  Theme lift for the 12 branches with the most complaints (1.0 = chain 
 biggest = branch_size.sort_values(ascending=False).head(12).index
 print(lift.loc[biggest].round(2).to_string())
 
+# =============================================================================
+# DASHBOARD EXPORTS
+# =============================================================================
+DASHBOARD_OUT = PROJECT_DIR / "output" / "midterm_demo"
+DATASET_OUT = PROJECT_DIR / "output" / "02_dataset"
+DASHBOARD_OUT.mkdir(parents=True, exist_ok=True)
+DATASET_OUT.mkdir(parents=True, exist_ok=True)
+
+# 1. Predictions used by the evaluation and review table
+predictions = test[[
+    "Branch", "rating", "sentiment", "text_clean", "is_short", "rider_blamed"
+]].copy()
+predictions["predicted"] = y_pred
+predictions["review_date"] = pd.Timestamp("2025-04-18")
+
+# Preserve a real date column if it exists in the source data
+date_candidates = ["review_date", "date", "created_at", "at", "time"]
+for column in date_candidates:
+    if column in test.columns:
+        predictions["review_date"] = test[column]
+        break
+
+predictions.to_csv(
+    DASHBOARD_OUT / "predictions.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+# 2. CV results, including the columns required by app.py
+dashboard_cv = cv.reset_index(drop=True).copy()
+dashboard_cv["rank"] = dashboard_cv.index + 1
+dashboard_cv["is_best"] = dashboard_cv["selected"].fillna(False)
+
+if "vectorizer" not in dashboard_cv.columns:
+    dashboard_cv["vectorizer"] = dashboard_cv["config"].str.split(" \\+ ").str[0]
+
+if "ngram_range" not in dashboard_cv.columns:
+    dashboard_cv["ngram_range"] = dashboard_cv["config"].str.extract(
+        r"\((\d+, \d+)\)"
+    )[0]
+
+if "model" not in dashboard_cv.columns:
+    dashboard_cv["model"] = dashboard_cv["config"].str.rsplit(" + ", n=1).str[-1]
+
+dashboard_cv["note"] = dashboard_cv.get("note", "")
+dashboard_cv.to_csv(
+    DASHBOARD_OUT / "cv_results.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+# 3. Chain-wide and branch complaint terms
+terms_chain = terms.copy()
+terms_chain["n_reviews"] = terms_chain["reviews"]
+terms_chain["pct_reviews"] = terms_chain["reviews"] / len(complaints)
+terms_chain = terms_chain[["term", "n_reviews", "pct_reviews"]]
+terms_chain.to_csv(
+    DASHBOARD_OUT / "complaint_terms_chain.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+terms_branch_rows = []
+
+for branch in complaints["Branch"].dropna().unique():
+    branch_text = complaints.loc[
+        complaints["Branch"] == branch,
+        "text_clean",
+    ]
+
+    branch_counter = CountVectorizer(
+        preprocessor=normalize,
+        tokenizer=tokenize,
+        token_pattern=None,
+        lowercase=False,
+        ngram_range=(1, 3),
+        min_df=1,
+    )
+
+    matrix = branch_counter.fit_transform(branch_text)
+    branch_terms = pd.DataFrame({
+        "term": branch_counter.get_feature_names_out(),
+        "n_reviews": (matrix > 0).sum(axis=0).A1,
+    })
+    branch_terms = branch_terms.sort_values(
+        ["n_reviews"],
+        ascending=False,
+    ).head(50)
+    branch_terms["Branch"] = branch
+    terms_branch_rows.append(branch_terms)
+
+terms_branch = pd.concat(terms_branch_rows, ignore_index=True)
+terms_branch.to_csv(
+    DASHBOARD_OUT / "complaint_terms_branch.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+# 4. Complaint themes by branch
+theme_rows = []
+
+for branch in branch_size.index:
+    for theme in theme_names:
+        theme_rows.append({
+            "Branch": branch,
+            "theme_label": theme,
+            "chain_rate": chain_rate[theme],
+            "rate": branch_hits.loc[branch, theme] / branch_size[branch],
+            "lift": lift.loc[branch, theme],
+            "n_hits": branch_hits.loc[branch, theme],
+            "n_complaints": branch_size[branch],
+            "notable": (
+                lift.loc[branch, theme] > NOTABLE_LIFT
+                and branch_hits.loc[branch, theme] >= MIN_THEME_HITS
+            ),
+        })
+
+themes_branch = pd.DataFrame(theme_rows)
+themes_branch.to_csv(
+    DASHBOARD_OUT / "complaint_themes_branch.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+# 5. Branch complaint priorities
+branch_priorities = []
+
+for branch in lift.index:
+    eligible = lift.loc[branch][
+        branch_hits.loc[branch] >= MIN_THEME_HITS
+    ].sort_values(ascending=False)
+
+    top_issue = eligible.index[0] if len(eligible) else None
+    top_lift = eligible.iloc[0] if len(eligible) else float("nan")
+    top_two = eligible.index[:2].tolist()
+
+    top_issue_hits = (
+        branch_hits.loc[branch, top_issue]
+        if top_issue is not None
+        else 0
+    )
+
+    branch_priorities.append({
+        "Branch": branch,
+        "n_complaints": int(branch_size[branch]),
+        "top_issue_1": top_issue,
+        "top_issue_1_lift": top_lift,
+        "top_issue_1_rate": (
+            top_issue_hits / branch_size[branch]
+            if top_issue is not None
+            else 0
+        ),
+        "top_issue_2": top_two[1] if len(top_two) > 1 else None,
+        "top_issue_2_lift": (
+            eligible.iloc[1] if len(eligible) > 1 else float("nan")
+        ),
+        "share_of_chain_complaints": (
+            branch_size[branch] / branch_size.sum()
+        ),
+    })
+
+pd.DataFrame(branch_priorities).to_csv(
+    DASHBOARD_OUT / "branch_priorities.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+# 6. Branch overview used by the branch-comparison tab
+branch_summary = (
+    df.groupby("Branch")
+    .agg(
+        n_reviews=("sentiment", "size"),
+        n_negative=("sentiment", lambda values: (values == "Negative").sum()),
+    )
+    .reset_index()
+)
+branch_summary["pct_negative"] = (
+    branch_summary["n_negative"] / branch_summary["n_reviews"]
+)
+usable = df.groupby("Branch")["branch_usable"].first()
+branch_summary["usable"] = branch_summary["Branch"].map(usable)
+
+branch_summary.to_csv(
+    DATASET_OUT / "jollibee_branch_summary.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+print("\nDashboard files exported to:")
+print(DASHBOARD_OUT)
+print(DATASET_OUT)
+
+# =============================================================================
+# DASHBOARD EXPORT
+# =============================================================================
+DASHBOARD_OUT = PROJECT_DIR / "output" / "midterm_demo"
+DATASET_OUT = PROJECT_DIR / "output" / "02_dataset"
+
+DASHBOARD_OUT.mkdir(parents=True, exist_ok=True)
+DATASET_OUT.mkdir(parents=True, exist_ok=True)
 
 
+# --------------------------------------------------------------------------
+# 1. Predictions
+# --------------------------------------------------------------------------
+predictions = test[
+    [
+        "Branch",
+        "rating",
+        "sentiment",
+        "text_clean",
+        "is_short",
+        "rider_blamed",
+    ]
+].copy()
+
+predictions["predicted"] = y_pred
+predictions["review_date"] = pd.Timestamp("2025-04-18")
+
+date_candidates = [
+    "review_date",
+    "reviewDate",
+    "date",
+    "created_at",
+    "timestamp",
+    "at",
+    "time",
+]
+
+for column in date_candidates:
+    if column in test.columns:
+        predictions["review_date"] = test[column].values
+        break
+
+predictions.to_csv(
+    DASHBOARD_OUT / "predictions.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+# --------------------------------------------------------------------------
+# 2. Cross-validation results
+# --------------------------------------------------------------------------
+dashboard_cv = cv.reset_index(drop=True).copy()
+
+dashboard_cv["rank"] = dashboard_cv.index + 1
+dashboard_cv["is_best"] = dashboard_cv["selected"].fillna(False)
+
+if "config" not in dashboard_cv.columns:
+    dashboard_cv["config"] = dashboard_cv.index.astype(str)
+
+dashboard_cv["note"] = dashboard_cv.get("note", "")
+
+# Derive model, vectorizer, and ngram range where needed.
+if "model" not in dashboard_cv.columns:
+    dashboard_cv["model"] = dashboard_cv["config"].apply(
+        lambda value: str(value).rsplit(" + ", 1)[-1]
+    )
+
+if "vectorizer" not in dashboard_cv.columns:
+    dashboard_cv["vectorizer"] = dashboard_cv["config"].apply(
+        lambda value: str(value).split(" + ", 1)[0]
+    )
+
+if "ngram_range" not in dashboard_cv.columns:
+    dashboard_cv["ngram_range"] = dashboard_cv["config"].apply(
+        lambda value: (
+            "(1, 1)" if "(1, 1)" in str(value)
+            else "(2, 2)" if "(2, 2)" in str(value)
+            else "(3, 3)" if "(3, 3)" in str(value)
+            else "(1, 3)" if "(1, 3)" in str(value)
+            else ""
+        )
+    )
+
+dashboard_cv.to_csv(
+    DASHBOARD_OUT / "cv_results.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+# --------------------------------------------------------------------------
+# 3. Chain-wide complaint terms
+# --------------------------------------------------------------------------
+terms_chain = terms.copy()
+
+terms_chain["n_reviews"] = terms_chain["reviews"]
+terms_chain["pct_reviews"] = (
+    terms_chain["reviews"] / len(complaints)
+    if len(complaints) > 0
+    else 0
+)
+
+terms_chain = terms_chain[
+    ["term", "n_reviews", "pct_reviews"]
+]
+
+terms_chain.to_csv(
+    DASHBOARD_OUT / "complaint_terms_chain.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+# --------------------------------------------------------------------------
+# 4. Complaint terms for each branch
+# --------------------------------------------------------------------------
+terms_branch_rows = []
+
+for branch in complaints["Branch"].dropna().unique():
+    branch_complaints = complaints[
+        complaints["Branch"] == branch
+    ]
+
+    branch_counter = CountVectorizer(
+        preprocessor=normalize,
+        tokenizer=tokenize,
+        token_pattern=None,
+        lowercase=False,
+        ngram_range=(1, 3),
+        min_df=1,
+    )
+
+    if len(branch_complaints) == 0:
+        continue
+
+    branch_matrix = branch_counter.fit_transform(
+        branch_complaints["text_clean"]
+    )
+
+    branch_terms = pd.DataFrame({
+        "term": branch_counter.get_feature_names_out(),
+        "n_reviews": (branch_matrix > 0).sum(axis=0).A1,
+    })
+
+    branch_terms = branch_terms.sort_values(
+        "n_reviews",
+        ascending=False,
+    ).head(50)
+
+    branch_terms["Branch"] = branch
+    terms_branch_rows.append(branch_terms)
+
+if terms_branch_rows:
+    terms_branch = pd.concat(
+        terms_branch_rows,
+        ignore_index=True,
+    )
+else:
+    terms_branch = pd.DataFrame(
+        columns=["Branch", "term", "n_reviews"]
+    )
+
+terms_branch.to_csv(
+    DASHBOARD_OUT / "complaint_terms_branch.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+# --------------------------------------------------------------------------
+# 5. Complaint themes by branch
+# --------------------------------------------------------------------------
+theme_rows = []
+
+for branch in branch_size.index:
+    for theme in theme_names:
+        branch_rate = (
+            branch_hits.loc[branch, theme] / branch_size[branch]
+        )
+
+        theme_lift = lift.loc[branch, theme]
+        theme_hits = branch_hits.loc[branch, theme]
+
+        theme_rows.append({
+            "Branch": branch,
+            "theme_label": theme,
+            "chain_rate": chain_rate[theme],
+            "rate": branch_rate,
+            "lift": theme_lift,
+            "n_hits": theme_hits,
+            "n_complaints": branch_size[branch],
+            "notable": (
+                theme_lift > NOTABLE_LIFT
+                and theme_hits >= MIN_THEME_HITS
+            ),
+        })
+
+themes_branch = pd.DataFrame(theme_rows)
+
+themes_branch.to_csv(
+    DASHBOARD_OUT / "complaint_themes_branch.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+# --------------------------------------------------------------------------
+# 6. Branch priorities
+# --------------------------------------------------------------------------
+branch_priorities = []
+
+for branch in lift.index:
+    eligible = lift.loc[branch][
+        branch_hits.loc[branch] >= MIN_THEME_HITS
+    ].sort_values(ascending=False)
+
+    top_two = eligible.index[:2].tolist()
+
+    top_issue = top_two[0] if len(top_two) > 0 else None
+    top_issue_lift = (
+        eligible.iloc[0]
+        if len(eligible) > 0
+        else float("nan")
+    )
+
+    top_issue_hits = (
+        branch_hits.loc[branch, top_issue]
+        if top_issue is not None
+        else 0
+    )
+
+    second_issue = top_two[1] if len(top_two) > 1 else None
+    second_issue_lift = (
+        eligible.iloc[1]
+        if len(eligible) > 1
+        else float("nan")
+    )
+
+    second_issue_hits = (
+        branch_hits.loc[branch, second_issue]
+        if second_issue is not None
+        else 0
+    )
+
+    branch_priorities.append({
+        "Branch": branch,
+        "n_complaints": int(branch_size[branch]),
+        "top_issue_1": top_issue,
+        "top_issue_1_lift": top_issue_lift,
+        "top_issue_1_rate": (
+            top_issue_hits / branch_size[branch]
+            if top_issue is not None
+            else 0
+        ),
+        "top_issue_2": second_issue,
+        "top_issue_2_lift": second_issue_lift,
+        "top_issue_2_rate": (
+            second_issue_hits / branch_size[branch]
+            if second_issue is not None
+            else 0
+        ),
+        "share_of_chain_complaints": (
+            branch_size[branch] / branch_size.sum()
+            if branch_size.sum() > 0
+            else 0
+        ),
+    })
+
+branch_priorities = pd.DataFrame(branch_priorities)
+
+branch_priorities.to_csv(
+    DASHBOARD_OUT / "branch_priorities.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+# --------------------------------------------------------------------------
+# 7. Branch summary
+# --------------------------------------------------------------------------
+branch_summary = (
+    df.groupby("Branch")
+    .agg(
+        n_reviews=("sentiment", "size"),
+        n_negative=("sentiment", lambda values: (values == "Negative").sum()),
+    )
+    .reset_index()
+)
+
+branch_summary["pct_negative"] = (
+    branch_summary["n_negative"] / branch_summary["n_reviews"]
+)
+
+usable_by_branch = df.groupby("Branch")["branch_usable"].first()
+
+branch_summary["usable"] = (
+    branch_summary["Branch"]
+    .map(usable_by_branch)
+    .fillna(False)
+)
+
+branch_summary.to_csv(
+    DATASET_OUT / "jollibee_branch_summary.csv",
+    index=False,
+    encoding="utf-8-sig",
+)
+
+
+print("\nDashboard files exported:")
+print(DASHBOARD_OUT)
+print(DATASET_OUT)
