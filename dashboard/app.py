@@ -5,6 +5,8 @@ Run after steps 02-06:
     streamlit run dashboard/app.py
 """
 import sys
+import hashlib
+from io import BytesIO
 from pathlib import Path
 import matplotlib.pyplot as plt
 from wordcloud import STOPWORDS, WordCloud
@@ -19,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from config import (BRANCH_PRIORITIES_CSV, BRANCH_SUMMARY_CSV, CV_RESULTS_CSV,  # noqa: E402
                     NOTABLE_LIFT, OUTPUT_DIR, PREDICTIONS_CSV, TERMS_BRANCH_CSV,
                     TERMS_CHAIN_CSV, THEMES_BRANCH_CSV)
+from dashboard.csv_input import TEMPLATE_CSV, prepare_reviews, suggested_columns  # noqa: E402
 
 SENTIMENTS = ["Negative", "Neutral", "Positive"]
 # Which column drives the overview charts: the star-rating label ("sentiment")
@@ -87,6 +90,182 @@ def style_fig(fig, height):
 
 def bar_height(n_rows):
     return max(260, 26 * n_rows + 80)
+
+
+def render_csv_dashboard(reviews):
+    with st.sidebar:
+        st.header("Filters")
+        all_branches = sorted(reviews["Branch"].unique())
+        sel_branches = st.multiselect("Branch", all_branches, placeholder="All branches",
+                                      key="csv_branch_filter")
+        d_min, d_max = reviews["review_date"].min().date(), reviews["review_date"].max().date()
+        date_range = st.date_input("Date range", (d_min, d_max), min_value=d_min,
+                                   max_value=d_max, format="MM/DD/YYYY", key="csv_date_filter")
+        sel_sent = st.multiselect("Sentiment", SENTIMENTS, default=SENTIMENTS,
+                                  key="csv_sentiment_filter")
+
+    branches_in_view = sel_branches or all_branches
+    start, end = (date_range if isinstance(date_range, tuple) and len(date_range) == 2
+                  else (d_min, d_max))
+    view = reviews[
+        reviews["Branch"].isin(branches_in_view)
+        & reviews["review_date"].dt.date.between(start, end)
+        & reviews["sentiment"].isin(sel_sent or SENTIMENTS)
+    ]
+
+    st.title("ReviewLens")
+    st.caption(f"Uploaded review data · {start:%b %d, %Y} – {end:%b %d, %Y} · "
+               f"{len(branches_in_view)} branch(es)")
+    st.info("Sentiment is based on the star rating: 1–2 = Negative, 3 = Neutral, "
+            "4–5 = Positive. This upload does not run text-based sentiment prediction "
+            "or the saved report's complaint-theme analysis.")
+    overview_tab, reviews_tab = st.tabs(["Sentiment Overview", "Review Table"])
+
+    with overview_tab:
+        if view.empty:
+            st.info("No reviews match these filters.")
+        else:
+            neg = view[view["sentiment"] == "Negative"]
+            by_branch = (view.groupby(["Branch", "sentiment"]).size()
+                         .unstack(fill_value=0).reindex(columns=SENTIMENTS, fill_value=0))
+            by_branch["negative_share"] = by_branch["Negative"] / by_branch[SENTIMENTS].sum(axis=1)
+            worst = by_branch.sort_values("negative_share", ascending=False)
+
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Total reviews", f"{len(view):,}")
+            k2.metric("Negative reviews", f"{len(neg) / len(view):.1%}")
+            k3.metric("Branch with highest negative share",
+                      worst.index[0] if len(worst) else "—",
+                      f"{worst.iloc[0]['negative_share']:.1%} of its reviews" if len(worst) else None,
+                      delta_color="off", delta_arrow="off")
+
+            left, right = st.columns([1, 2])
+            with left:
+                st.subheader("Overall sentiment")
+                counts = view["sentiment"].value_counts().reindex(SENTIMENTS).fillna(0)
+                fig = go.Figure(go.Pie(
+                    labels=counts.index, values=counts.values, hole=0.62, sort=False,
+                    marker=dict(colors=[SENT_COLORS[s] for s in counts.index],
+                                line=dict(color="white", width=2)),
+                    textinfo="percent", textposition="inside",
+                    hovertemplate="%{label}: %{value:.0f} reviews (%{percent})<extra></extra>"))
+                st.plotly_chart(style_fig(fig, 330))
+
+            with right:
+                st.subheader("Reviews by branch")
+                st.caption("Compare review counts and rating-based sentiment across branches.")
+                ordered = by_branch.sort_values("negative_share").index.tolist()
+                long = by_branch.reset_index().melt(
+                    id_vars=["Branch", "negative_share"], value_vars=SENTIMENTS,
+                    var_name="Sentiment", value_name="Reviews")
+                fig = px.bar(long, y="Branch", x="Reviews", color="Sentiment", orientation="h",
+                             color_discrete_map=SENT_COLORS,
+                             category_orders={"Branch": ordered[::-1], "Sentiment": SENTIMENTS},
+                             custom_data=["negative_share"], labels={"Branch": ""})
+                fig.update_traces(
+                    marker_line_color="white", marker_line_width=1.5,
+                    hovertemplate="<b>%{y}</b><br>%{fullData.name}: %{x} reviews"
+                                  "<br>Negative share: %{customdata[0]:.0%}<extra></extra>")
+                st.plotly_chart(style_fig(fig, bar_height(len(ordered))))
+
+    with reviews_tab:
+        query = st.text_input("Search reviews", placeholder="e.g. gravy, malamig, late",
+                              key="csv_review_search")
+        table = view
+        if query:
+            table = table[table["text_clean"].str.contains(
+                query, case=False, regex=False, na=False)]
+        st.caption(f"{len(table):,} reviews · click a column header to sort")
+        if not table.empty:
+            shown = table[["Branch", "review_date", "rating", "sentiment", "text_clean"]].rename(
+                columns={"review_date": "Date", "rating": "Rating",
+                         "sentiment": "Sentiment (from rating)", "text_clean": "Review"})
+            st.dataframe(
+                shown.sort_values("Date", ascending=False),
+                hide_index=True, height=560,
+                column_config={
+                    "Date": st.column_config.DatetimeColumn("Date", format="MMM D, YYYY h:mm A"),
+                    "Rating": st.column_config.NumberColumn("Rating", format="%.1f ★"),
+                })
+
+
+with st.sidebar:
+    st.header("Data source")
+    data_source = st.radio(
+        "Choose data",
+        ["Saved project report", "Upload a review CSV"],
+        label_visibility="collapsed",
+    )
+
+if data_source == "Upload a review CSV":
+    st.title("Upload customer reviews")
+    st.caption("Upload a CSV with one review per row. The upload does not overwrite the saved report.")
+    st.download_button(
+        "Download CSV template",
+        data=TEMPLATE_CSV,
+        file_name="reviewlens_template.csv",
+        mime="text/csv",
+    )
+    uploaded_file = st.file_uploader("Choose a review CSV file", type=["csv"])
+    if uploaded_file is None:
+        st.info("Required fields: branch, review date, star rating (1–5), and review text.")
+        st.stop()
+
+    file_bytes = uploaded_file.getvalue()
+    file_id = hashlib.sha256(file_bytes).hexdigest()
+    try:
+        source_csv = pd.read_csv(BytesIO(file_bytes), encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        st.error("This file's text encoding could not be read. Save it as UTF-8 CSV and try again.")
+        st.stop()
+    except (pd.errors.EmptyDataError, pd.errors.ParserError):
+        st.error("This file is empty or is not a valid CSV. Check the file and upload it again.")
+        st.stop()
+
+    if source_csv.empty or len(source_csv.columns) == 0:
+        st.error("The CSV has no review rows. Add review data and upload it again.")
+        st.stop()
+
+    guesses = suggested_columns(list(source_csv.columns))
+    st.subheader("Match your CSV columns")
+    st.caption("We guessed some columns from their names. Check the matches before continuing.")
+    mapping = {}
+    for field, label in [
+        ("branch", "Branch name"),
+        ("review_date", "Review date"),
+        ("rating", "Star rating"),
+        ("review_text", "Review text"),
+    ]:
+        options = ["Select a column"] + list(source_csv.columns)
+        guess = guesses[field]
+        default = options.index(guess) if guess in options else 0
+        mapping[field] = st.selectbox(
+            label, options, index=default, key=f"csv_{file_id}_{field}")
+        if mapping[field] == "Select a column":
+            mapping[field] = None
+
+    prepared_reviews, validation_errors = prepare_reviews(source_csv, mapping)
+    if validation_errors:
+        for error in validation_errors:
+            st.error(error)
+        st.stop()
+
+    st.subheader("Preview")
+    st.caption(f"{len(prepared_reviews):,} valid reviews found. No rows will be skipped.")
+    st.dataframe(prepared_reviews.head(10), hide_index=True, width="stretch")
+    signature = file_id + "|" + "|".join(str(mapping[field]) for field in mapping)
+    if st.session_state.get("csv_signature") == signature:
+        active_reviews = st.session_state["csv_reviews"]
+    elif st.button("Use this CSV", type="primary"):
+        st.session_state["csv_signature"] = signature
+        st.session_state["csv_reviews"] = prepared_reviews
+        active_reviews = prepared_reviews
+    else:
+        st.info("If the preview looks right, select **Use this CSV** to open its dashboard.")
+        st.stop()
+
+    render_csv_dashboard(active_reviews)
+    st.stop()
 
 
 data, missing = load(files_stamp())

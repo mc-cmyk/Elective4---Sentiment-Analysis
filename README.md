@@ -63,5 +63,16 @@ versions are unchanged.
 Guides: `Code_Line_by_Line_Guide.pdf` (every line explained) and
 `Libraries_Guide.pdf` (every library explained).
 
-The Streamlit dashboard is parked outside the project (`../Elect4-sentimenAnalysis_parked/dashboard/`)
-until the visualization phase; this phase covers the analysis process only.
+The Streamlit dashboard is available at `dashboard/app.py`.
+
+## Dashboard CSV uploads
+
+Run the dashboard with `streamlit run dashboard/app.py`, then choose **Upload a review CSV**.
+The dashboard provides a downloadable template. Each row needs a branch name, review date,
+star rating from 1 to 5, and review text. Column names can differ; the dashboard lets users
+match their CSV columns before validating the file.
+
+Uploaded-file sentiment is based on star ratings (1–2 Negative, 3 Neutral, 4–5 Positive).
+This upload view provides sentiment summaries and a searchable review table; it does not run
+the text-based model or the saved report's complaint-theme analysis. Invalid rows are reported
+and block the upload rather than being silently skipped.
