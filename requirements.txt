@@ -7,3 +7,4 @@ numpy>=1.26
 kagglehub>=0.3
 streamlit
 plotly
+openpyxl

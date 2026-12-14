@@ -1,0 +1,301 @@
+StoreId,uuid,createdAt,updatedAt,text,overall,rider
+q7ru,c9e9c616-612e-7696-a6ce-cc1b78e51061,2025-05-22 19:41:42+00:00,2025-05-22 19:41:42+00:00,Sarap ng chicken! Fast delivery po. (order 9117),4,5
+s5rh,3a902931-cd44-7e35-b8b6-d8fe442e3d43,2025-05-22 14:54:49+00:00,2025-05-22 14:54:49+00:00,Staff were rude about my burger request. (order 1034),1,5
+v5so,afbd67f9-6196-99cf-e198-8ad9f06c144a,2025-05-01 10:43:28+00:00,2025-05-01 10:43:28+00:00,"Order was incomplete, missing burger and no rice. (order 9870)",2,4
+q5zo,3b1a11df-587f-d280-3bab-6c398d88348a,2025-05-25 01:39:47+00:00,2025-05-25 01:39:47+00:00,"Great service, rice tasted fresh and hot. (order 8174)",5,5
+m7kk,ec148cb4-8e73-ca47-ea90-a8f0d66b829e,2025-05-21 04:53:05+00:00,2025-05-21 04:53:05+00:00,"Packaging leaked, mango shake spilled everywhere. (order 1352)",1,5
+q7ru,81f9c1f6-6c0f-3459-f79b-17aeefba91fc,2025-05-25 07:28:26+00:00,2025-05-25 07:28:26+00:00,"Great service, spaghetti tasted fresh and hot. (order 6450)",4,5
+r2le,08d6af57-da71-1448-96c8-da1964b2d2bc,2025-05-25 12:41:53+00:00,2025-05-25 12:41:53+00:00,Sarap ng fries! Fast delivery po. (order 9181),5,5
+q9rg,c69d4bd8-b3fa-7aa7-e1fa-b9d78c7e134f,2025-05-18 19:43:48+00:00,2025-05-18 19:43:48+00:00,Staff were rude about my palabok request. (order 3834),1,3
+s0dm,7d5c8dfc-5eda-92d8-64ac-5db9d707107e,2025-05-26 06:56:14+00:00,2025-05-26 06:56:14+00:00,"Average experience, rice was okay lang. (order 3682)",3,5
+q0ey,fb695ffb-3a18-90c7-8092-b4d42b28fef0,2025-05-09 06:28:16+00:00,2025-05-09 06:28:16+00:00,"Packaging leaked, burger spilled everywhere. (order 7448)",1,5
+r0iu,5a702cfa-93ea-5c4e-d8f3-3418f3d4e711,2025-05-17 16:35:10+00:00,2025-05-17 16:35:10+00:00,The rice was cold and not fresh. (order 9417),1,1
+v5so,349aae90-8fb5-262c-c703-806984c81999,2025-05-07 06:35:11+00:00,2025-05-07 06:35:11+00:00,"Order was incomplete, missing rice and no rice. (order 9396)",2,1
+p8br,6a17b9af-5b56-9643-d037-cdff7c240d49,2025-05-21 01:38:45+00:00,2025-05-21 01:38:45+00:00,"Average experience, sundae was okay lang. (order 9269)",3,5
+f8uo,959f3a51-8cfe-5cd1-2d5d-b79ba2a7ae1f,2025-05-12 03:30:33+00:00,2025-05-12 03:30:33+00:00,"Small portion of rice, sobrang liit. (order 1458)",1,4
+r2le,03ba33db-73f7-ba8e-0445-d656de3a5db5,2025-05-05 00:58:29+00:00,2025-05-05 00:58:29+00:00,"Packaging leaked, rice spilled everywhere. (order 2154)",1,3
+s5rh,870266c4-4155-d7ef-28dd-37eb2adf559a,2025-05-04 08:59:28+00:00,2025-05-04 08:59:28+00:00,"Wrong order, I asked for peach mango pie but got something else. (order 5756)",2,4
+m7kk,4fdf8e1a-060c-ea63-1d3b-993f79490eab,2025-05-25 02:27:25+00:00,2025-05-25 02:27:25+00:00,"May hair sa spaghetti, hindi okay. (order 6275)",2,1
+f8uo,9b0bca16-f72f-2bb8-3586-fca7fa0b8518,2025-05-25 18:19:41+00:00,2025-05-25 18:19:41+00:00,"Not bad, not great. fries was just normal. (order 5152)",3,5
+q5zo,2904acec-f5bb-9188-b805-99e9090b20bb,2025-05-08 02:38:25+00:00,2025-05-08 02:38:25+00:00,"Great service, burger tasted fresh and hot. (order 7509)",5,5
+q9rg,a6048457-861e-02ec-3923-5bc0736a947a,2025-05-26 01:52:55+00:00,2025-05-26 01:52:55+00:00,Ordered palabok and it was worth it. (order 4614),5,5
+p8br,f7c882f4-202c-c828-4c71-7095bcc99ae8,2025-05-03 20:29:22+00:00,2025-05-03 20:29:22+00:00,"Small portion of peach mango pie, sobrang liit. (order 7984)",2,4
+v5so,21615022-409a-8a78-909f-f4976a8a43ef,2025-05-08 16:19:29+00:00,2025-05-08 16:19:29+00:00,"Late delivery, waited 49 minutes for my chicken. (order 5880)",1,5
+s6qe,de26e655-d3f2-1dcc-2be8-8b4675fa6dd8,2025-05-28 16:25:30+00:00,2025-05-28 16:25:30+00:00,Ordered burger and it was worth it. (order 4565),5,5
+r2le,92c9357d-34ac-cd78-1959-b9ef58d07674,2025-05-10 17:29:29+00:00,2025-05-10 17:29:29+00:00,Ordered peach mango pie and it was worth it. (order 7192),5,5
+m7kk,04673b75-7ff2-e341-810d-2e304bcb6b22,2025-05-19 22:27:12+00:00,2025-05-19 22:27:12+00:00,"Great service, peach mango pie tasted fresh and hot. (order 2710)",5,5
+f8uo,fcaf4a5a-cfa6-cf3e-53e6-d093db87872d,2025-05-10 18:00:38+00:00,2025-05-10 18:00:38+00:00,Sarap ng palabok! Fast delivery po. (order 3571),4,5
+n2gn,8c31406d-eea3-d685-6115-75c2d67393d6,2025-05-05 16:19:12+00:00,2025-05-05 16:19:12+00:00,Sarap ng sundae! Fast delivery po. (order 5366),5,5
+f8uo,15ad9a9d-0a57-af35-b9b8-163510b8fe22,2025-05-12 09:22:33+00:00,2025-05-12 09:22:33+00:00,Sarap ng rice! Fast delivery po. (order 9724),5,5
+q7ru,5e3c536c-415a-c400-d754-70808181e84d,2025-05-30 03:17:38+00:00,2025-05-30 03:17:38+00:00,The rice was cold and not fresh. (order 6443),1,3
+f8uo,6156c4df-12bc-cdcb-6816-de060a04ef48,2025-05-16 13:40:22+00:00,2025-05-16 13:40:22+00:00,"May hair sa fries, hindi okay. (order 2708)",1,4
+r2le,5d698c8b-4448-0030-f3c6-68b114ed2049,2025-05-28 11:23:55+00:00,2025-05-28 11:23:55+00:00,Staff were rude about my chicken request. (order 4665),1,3
+n2gn,4bb57b5c-d3e8-9d32-0bb6-62a8c979cb06,2025-05-06 05:30:55+00:00,2025-05-06 05:30:55+00:00,Sarap ng chicken! Fast delivery po. (order 5541),4,5
+p8br,fcf7f49d-c917-52a3-3d58-9cab301ba988,2025-05-02 22:37:50+00:00,2025-05-02 22:37:50+00:00,"Great service, burger tasted fresh and hot. (order 2885)",4,5
+n2gn,6f62e63a-1a53-56b5-d853-28b6be773448,2025-05-08 17:11:02+00:00,2025-05-08 17:11:02+00:00,"Not bad, not great. chicken was just normal. (order 4955)",3,5
+v5so,a6ecc31f-3526-3b45-19a2-105c50806f01,2025-05-24 03:45:25+00:00,2025-05-24 03:45:25+00:00,Sarap ng rice! Fast delivery po. (order 5151),5,5
+f8uo,101e75eb-6607-b615-5033-2cb8642a357c,2025-05-22 20:06:24+00:00,2025-05-22 20:06:24+00:00,"Packaging leaked, burger spilled everywhere. (order 6246)",1,5
+v5so,fade312d-c725-bd97-9e28-9761c8fea5d7,2025-05-11 10:43:05+00:00,2025-05-11 10:43:05+00:00,"May hair sa peach mango pie, hindi okay. (order 5097)",2,1
+m7kk,47e1a38b-d1ea-0418-14d4-954e5c47577b,2025-05-12 23:03:17+00:00,2025-05-12 23:03:17+00:00,The gravy was cold and not fresh. (order 4263),2,5
+r0iu,53c617eb-0a82-6695-4e89-6a65f772f8ea,2025-05-19 22:56:25+00:00,2025-05-19 22:56:25+00:00,"Not bad, not great. peach mango pie was just normal. (order 4726)",3,5
+q7ru,cebcc1ba-9438-63a5-9c84-2b6a8b525b4f,2025-05-05 21:36:45+00:00,2025-05-05 21:36:45+00:00,"Packaging leaked, peach mango pie spilled everywhere. (order 6477)",2,5
+s5rh,133bb4c2-baaa-d651-1227-932fde182747,2025-05-27 18:12:00+00:00,2025-05-27 18:12:00+00:00,Staff were rude about my fries request. (order 5391),1,5
+m7kk,53fdf07c-cb84-09d6-c71a-5b11805db06a,2025-05-05 21:35:49+00:00,2025-05-05 21:35:49+00:00,"May hair sa sundae, hindi okay. (order 3526)",1,5
+s6qe,4e3d4d0f-51dd-5d5c-dd94-6658d2511c38,2025-05-07 20:54:14+00:00,2025-05-07 20:54:14+00:00,"Great service, gravy tasted fresh and hot. (order 3450)",5,5
+s0dm,08216b65-b8fe-2f4b-e915-53a98ba56d34,2025-05-07 21:04:11+00:00,2025-05-07 21:04:11+00:00,Sarap ng peach mango pie! Fast delivery po. (order 4387),5,5
+r0iu,b6febc3a-0c6e-5973-286b-ef29899918a7,2025-05-22 00:03:35+00:00,2025-05-22 00:03:35+00:00,The peach mango pie was cold and not fresh. (order 5897),2,4
+s5pd,740c1a65-89be-4b4b-d9ee-50e2707c70b4,2025-05-27 06:45:02+00:00,2025-05-27 06:45:02+00:00,Sarap ng mango shake! Fast delivery po. (order 5099),5,5
+p8br,6aabcb78-eec1-754c-a57d-041ecb06718c,2025-05-02 04:26:16+00:00,2025-05-02 04:26:16+00:00,"Wrong order, I asked for sundae but got something else. (order 8959)",2,5
+p8br,46e3db95-d435-0b28-fbb4-1d1442553a33,2025-05-07 17:21:33+00:00,2025-05-07 17:21:33+00:00,"Great service, peach mango pie tasted fresh and hot. (order 3050)",4,5
+q5zo,5136bf62-8758-ff4d-2d75-c25d01ea0639,2025-05-24 14:13:37+00:00,2025-05-24 14:13:37+00:00,Ordered gravy and it was worth it. (order 4826),4,5
+s6qe,7a946602-afdb-e9d2-7ebd-0e05501fc6f4,2025-05-12 13:43:35+00:00,2025-05-12 13:43:35+00:00,Ordered mango shake and it was worth it. (order 4698),5,5
+s5rh,c360b3b7-1251-310b-ebee-35210c56a92d,2025-05-11 15:42:00+00:00,2025-05-11 15:42:00+00:00,Ordered sundae and it was worth it. (order 5509),5,5
+s6qe,d9577b6b-4cb0-5ec1-b14b-69dc4c78c7ab,2025-05-16 03:16:32+00:00,2025-05-16 03:16:32+00:00,"Great service, sundae tasted fresh and hot. (order 4339)",4,5
+s6qe,60900772-923c-4e5d-8392-4f05f5c7b9aa,2025-05-30 10:09:49+00:00,2025-05-30 10:09:49+00:00,"Late delivery, waited 84 minutes for my mango shake. (order 3019)",2,4
+q7ru,2a30363b-d870-64fc-83da-b265624c4b62,2025-05-17 21:25:40+00:00,2025-05-17 21:25:40+00:00,"Order was incomplete, missing fries and no rice. (order 7448)",2,5
+s6qe,f81f5c80-239d-c599-f98d-dc84f59dc887,2025-05-05 01:32:26+00:00,2025-05-05 01:32:26+00:00,Ordered spaghetti and it was worth it. (order 5383),5,5
+r0iu,6ed3f30b-e746-ebeb-cd7e-80a2f0a3a668,2025-05-19 13:28:26+00:00,2025-05-19 13:28:26+00:00,Sarap ng chicken! Fast delivery po. (order 4948),4,5
+q5zo,88b7cc6b-99c6-1aa8-6e67-16981e830596,2025-05-11 07:00:55+00:00,2025-05-11 07:00:55+00:00,"May hair sa sundae, hindi okay. (order 8994)",1,1
+v5so,8742ced2-3099-44e2-f5b5-b9340106bb05,2025-05-28 03:43:05+00:00,2025-05-28 03:43:05+00:00,"Packaging leaked, spaghetti spilled everywhere. (order 7207)",1,1
+n2gn,8ad6c1c4-25fe-3a18-48e7-72ba2c400b95,2025-05-11 00:42:47+00:00,2025-05-11 00:42:47+00:00,The peach mango pie was cold and not fresh. (order 5266),1,4
+s5pd,db0f0126-6b82-ed5c-7da5-ad525b616e42,2025-05-27 11:24:36+00:00,2025-05-27 11:24:36+00:00,"May hair sa spaghetti, hindi okay. (order 3752)",2,5
+r0iu,03621f97-bf4c-c645-91be-34eb1e39ef8e,2025-05-02 04:08:15+00:00,2025-05-02 04:08:15+00:00,The palabok was cold and not fresh. (order 2771),1,3
+m7kk,80c6bcbd-6fea-51ca-4fae-2cf5ce33dd70,2025-05-28 19:06:07+00:00,2025-05-28 19:06:07+00:00,"Great service, gravy tasted fresh and hot. (order 7123)",5,5
+m7kk,4e0751d7-59a7-8b13-7315-d969b7ccba58,2025-05-22 11:20:00+00:00,2025-05-22 11:20:00+00:00,"Small portion of rice, sobrang liit. (order 3029)",2,1
+f8uo,fead3bed-00fd-feae-8e90-3fd93433b60c,2025-05-19 13:30:41+00:00,2025-05-19 13:30:41+00:00,Sarap ng peach mango pie! Fast delivery po. (order 7185),5,5
+s5pd,effe76e0-68b1-f3c9-8454-6026d5a7eb2e,2025-05-30 04:01:13+00:00,2025-05-30 04:01:13+00:00,"Great service, rice tasted fresh and hot. (order 8562)",4,5
+q0ey,00e6a305-86b4-6f01-5c03-151c32864238,2025-05-26 18:36:31+00:00,2025-05-26 18:36:31+00:00,Ordered spaghetti and it was worth it. (order 8362),5,5
+m7kk,a3ee54d4-3f64-c50c-beea-ac97fcd58c0f,2025-05-24 22:02:22+00:00,2025-05-24 22:02:22+00:00,Staff were rude about my palabok request. (order 2109),2,3
+m7kk,c6ad0327-d0b9-3207-12cb-2f3fc47addc9,2025-05-09 15:33:39+00:00,2025-05-09 15:33:39+00:00,Staff were rude about my gravy request. (order 5427),1,5
+f8uo,7c0b03ee-4264-d159-d53d-de5e764a44e3,2025-05-08 09:10:27+00:00,2025-05-08 09:10:27+00:00,Ordered palabok and it was worth it. (order 5975),5,5
+q7ru,1126d71a-5aec-e68f-11db-6acf6c2f5ecc,2025-05-29 16:08:27+00:00,2025-05-29 16:08:27+00:00,"Not bad, not great. burger was just normal. (order 2615)",3,5
+m7kk,9ae0e1b9-469a-8a20-b05c-4a59a2cf179f,2025-05-20 12:16:30+00:00,2025-05-20 12:16:30+00:00,"Average experience, gravy was okay lang. (order 2524)",3,5
+s5pd,d4a74958-b2fe-7205-132b-a600118cc43e,2025-05-14 01:29:18+00:00,2025-05-14 01:29:18+00:00,The fries was cold and not fresh. (order 6471),1,3
+q9rg,647ec154-3b6b-d0a4-bd66-79c09c1317a3,2025-05-18 06:35:49+00:00,2025-05-18 06:35:49+00:00,"Great service, burger tasted fresh and hot. (order 5419)",4,5
+s6qe,b4e9a806-9c25-b2db-f6ba-d673423e96d0,2025-05-11 19:01:11+00:00,2025-05-11 19:01:11+00:00,"Packaging leaked, mango shake spilled everywhere. (order 6400)",2,4
+r2le,1291f006-309d-57ed-44e3-2dbdc910c201,2025-05-13 01:26:16+00:00,2025-05-13 01:26:16+00:00,Sarap ng peach mango pie! Fast delivery po. (order 8074),4,5
+m7kk,86cec133-759a-aeee-4311-62a4f20ab305,2025-05-30 10:20:38+00:00,2025-05-30 10:20:38+00:00,Sarap ng peach mango pie! Fast delivery po. (order 3427),5,5
+q7ru,34c8d03a-b7d9-365c-1da7-7d913d90fd27,2025-05-20 10:54:52+00:00,2025-05-20 10:54:52+00:00,"May hair sa gravy, hindi okay. (order 6075)",1,3
+s0dm,98f6a644-cf39-efd7-0e2a-f6410b83da50,2025-05-10 01:35:33+00:00,2025-05-10 01:35:33+00:00,"Small portion of palabok, sobrang liit. (order 2637)",1,5
+v5so,d67e8ecf-a9b5-76d7-57aa-5ae17139bed1,2025-05-30 18:24:18+00:00,2025-05-30 18:24:18+00:00,Sarap ng burger! Fast delivery po. (order 9659),5,5
+s5pd,c02823ec-60bd-adce-7327-01337eb9d1c8,2025-05-12 07:43:07+00:00,2025-05-12 07:43:07+00:00,"Late delivery, waited 44 minutes for my gravy. (order 7548)",1,4
+s5rh,5482909f-4204-1769-b705-fbf373a26890,2025-05-11 06:53:22+00:00,2025-05-11 06:53:22+00:00,"May hair sa spaghetti, hindi okay. (order 7383)",1,1
+n2gn,e38a59aa-51cf-a14e-7afb-6462db8ae021,2025-05-01 06:05:25+00:00,2025-05-01 06:05:25+00:00,"Late delivery, waited 32 minutes for my fries. (order 1252)",1,1
+r2le,e055af1c-252a-66d8-6324-3e5303e2e7c4,2025-05-02 11:29:05+00:00,2025-05-02 11:29:05+00:00,Sarap ng fries! Fast delivery po. (order 3494),4,5
+m7kk,4dabb96d-d708-f3a0-a6f3-8e3e767fe953,2025-05-04 20:38:44+00:00,2025-05-04 20:38:44+00:00,Sarap ng peach mango pie! Fast delivery po. (order 3129),4,5
+v5so,1e10553b-c7e2-1846-460a-02eceef20845,2025-05-03 01:52:58+00:00,2025-05-03 01:52:58+00:00,"Order was incomplete, missing rice and no rice. (order 3112)",1,1
+s0dm,546e197b-63c3-817c-7290-4d18a9bb6dcb,2025-05-10 07:36:38+00:00,2025-05-10 07:36:38+00:00,"Wrong order, I asked for mango shake but got something else. (order 5575)",1,3
+s5pd,8f6d0aaa-b2b3-d222-9af8-65df6db076bd,2025-05-17 23:19:50+00:00,2025-05-17 23:19:50+00:00,"Great service, fries tasted fresh and hot. (order 3871)",4,5
+m7kk,8951d454-e14e-939a-b62e-96933309cdb1,2025-05-27 02:55:31+00:00,2025-05-27 02:55:31+00:00,Sarap ng burger! Fast delivery po. (order 7760),4,5
+q5zo,26a89353-18b8-a008-f9f5-97712d75c843,2025-05-13 05:06:45+00:00,2025-05-13 05:06:45+00:00,Ordered chicken and it was worth it. (order 2184),5,5
+p8br,196a8d84-5ec8-e9d7-8049-e97a781b5120,2025-05-25 21:30:05+00:00,2025-05-25 21:30:05+00:00,"Great service, palabok tasted fresh and hot. (order 2494)",5,5
+f8uo,e1df6f91-e615-41b6-b528-614cc36e5359,2025-05-20 04:25:39+00:00,2025-05-20 04:25:39+00:00,"Order was incomplete, missing rice and no rice. (order 3100)",1,1
+p8br,625d4dd2-dc14-f827-08c0-e4a24d455c71,2025-05-05 03:56:49+00:00,2025-05-05 03:56:49+00:00,"Great service, spaghetti tasted fresh and hot. (order 6331)",5,5
+p8br,ad83c3fb-db19-a0bb-1dfc-a10cce9244cb,2025-05-19 10:56:43+00:00,2025-05-19 10:56:43+00:00,Ordered sundae and it was worth it. (order 5264),5,5
+s5pd,e54e1ad1-f4cf-d336-641e-9e8dc89b69d3,2025-05-25 17:24:03+00:00,2025-05-25 17:24:03+00:00,The fries was cold and not fresh. (order 6548),1,1
+s0dm,856558b2-63a5-22e3-5ecf-615d33318247,2025-05-08 14:57:19+00:00,2025-05-08 14:57:19+00:00,"Order was incomplete, missing mango shake and no rice. (order 5773)",1,3
+s0dm,519cd4cc-4c5e-c38d-6ae7-0ff2504b60b5,2025-05-26 21:47:03+00:00,2025-05-26 21:47:03+00:00,"Average experience, gravy was okay lang. (order 5923)",3,5
+f8uo,5358bf46-ba0f-f0b7-ea17-4c4e512e2bea,2025-05-08 05:18:49+00:00,2025-05-08 05:18:49+00:00,"Order was incomplete, missing rice and no rice. (order 2996)",2,3
+n2gn,1402f91c-ece9-d8ed-e3bb-a436d0cd14a1,2025-05-19 11:20:48+00:00,2025-05-19 11:20:48+00:00,"May hair sa spaghetti, hindi okay. (order 6966)",1,5
+q7ru,fd983df5-5c90-5c22-56b1-b132bf246424,2025-05-28 20:30:24+00:00,2025-05-28 20:30:24+00:00,"Packaging leaked, mango shake spilled everywhere. (order 5020)",1,3
+q5zo,afef1ac1-4008-39a9-25fa-97dd077148a5,2025-05-09 03:29:53+00:00,2025-05-09 03:29:53+00:00,"Small portion of peach mango pie, sobrang liit. (order 9315)",2,4
+n2gn,8bb3835b-fa85-459d-1966-a3bbcfcd6902,2025-05-03 10:22:35+00:00,2025-05-03 10:22:35+00:00,"Wrong order, I asked for chicken but got something else. (order 7735)",1,3
+q0ey,d9c2b0cf-cb51-7e6a-12a3-c54bdaeb22a5,2025-05-04 19:27:19+00:00,2025-05-04 19:27:19+00:00,"Late delivery, waited 70 minutes for my spaghetti. (order 9624)",1,4
+m7kk,384da682-48a3-ff76-ceb5-2fc3b5d4ce45,2025-05-24 15:00:54+00:00,2025-05-24 15:00:54+00:00,Sarap ng rice! Fast delivery po. (order 7031),5,5
+v5so,3056ddb0-f1da-2b29-e9a1-a2588b62ccba,2025-05-18 19:46:21+00:00,2025-05-18 19:46:21+00:00,The mango shake was cold and not fresh. (order 8408),1,1
+q0ey,e0463f9f-83a8-1a4e-6176-a3cac53482ec,2025-05-26 19:48:40+00:00,2025-05-26 19:48:40+00:00,Staff were rude about my spaghetti request. (order 1135),1,1
+s0dm,4ca27b41-f5e4-c4bb-3094-254001a38311,2025-05-23 06:08:14+00:00,2025-05-23 06:08:14+00:00,"Not bad, not great. rice was just normal. (order 6764)",3,5
+q0ey,50c80450-bf32-3ef2-fe72-5a5ee31ef8fb,2025-05-25 21:05:47+00:00,2025-05-25 21:05:47+00:00,Ordered burger and it was worth it. (order 5958),4,5
+r0iu,ed421259-d18d-a490-f08b-56528ac32bbd,2025-05-20 23:21:30+00:00,2025-05-20 23:21:30+00:00,Ordered peach mango pie and it was worth it. (order 9611),4,5
+s6qe,23ec7597-9615-a32e-71b5-ff55819e0387,2025-05-07 08:33:37+00:00,2025-05-07 08:33:37+00:00,"Not bad, not great. peach mango pie was just normal. (order 5946)",3,5
+s6qe,0947aa92-90df-617b-a95b-3b44bc735ca7,2025-05-21 14:12:11+00:00,2025-05-21 14:12:11+00:00,Sarap ng gravy! Fast delivery po. (order 1157),5,5
+f8uo,44d50172-6227-9051-013b-c6bad8a9f8f4,2025-05-05 08:53:38+00:00,2025-05-05 08:53:38+00:00,"Average experience, spaghetti was okay lang. (order 2482)",3,5
+q9rg,7bd55800-1dd3-9048-cdb4-255d74c6224f,2025-05-19 20:35:14+00:00,2025-05-19 20:35:14+00:00,"May hair sa sundae, hindi okay. (order 6513)",2,3
+q7ru,c9419650-96ee-86ef-208a-d9ffdb9e49be,2025-05-18 20:28:42+00:00,2025-05-18 20:28:42+00:00,"Average experience, burger was okay lang. (order 5263)",3,5
+s5pd,460f923d-b0fa-6216-6bb6-85a0bd512b39,2025-05-14 22:42:06+00:00,2025-05-14 22:42:06+00:00,Sarap ng palabok! Fast delivery po. (order 9417),5,5
+q5zo,107f37d4-1764-7fa2-6cd4-d5b3b7579183,2025-05-20 12:15:10+00:00,2025-05-20 12:15:10+00:00,The mango shake was cold and not fresh. (order 9050),2,4
+s5rh,f3c151a4-c652-fc97-7ad3-530527dccbb0,2025-05-13 07:01:37+00:00,2025-05-13 07:01:37+00:00,Ordered fries and it was worth it. (order 2691),5,5
+s0dm,8cb25244-0d05-f982-feeb-b948f46ed6dd,2025-05-30 16:54:20+00:00,2025-05-30 16:54:20+00:00,"Order was incomplete, missing gravy and no rice. (order 8007)",2,4
+s6qe,475c61b1-af3e-f55c-43ec-f2b9fec08e90,2025-05-06 18:14:00+00:00,2025-05-06 18:14:00+00:00,"Average experience, burger was okay lang. (order 7875)",3,5
+q7ru,4b53d283-7281-c9e4-ab30-07941fb0975f,2025-05-19 22:03:11+00:00,2025-05-19 22:03:11+00:00,"Average experience, burger was okay lang. (order 2428)",3,5
+m7kk,e7c7999c-9d17-3f5b-62e8-c79c262d9d55,2025-05-06 03:18:01+00:00,2025-05-06 03:18:01+00:00,"Great service, palabok tasted fresh and hot. (order 8851)",4,5
+q0ey,e51f0eba-a237-b196-7e12-f154de724287,2025-05-15 00:14:04+00:00,2025-05-15 00:14:04+00:00,"Packaging leaked, rice spilled everywhere. (order 9793)",1,4
+r0iu,b573f61a-f7fb-c221-e299-d75eed02121d,2025-05-17 20:08:34+00:00,2025-05-17 20:08:34+00:00,Sarap ng sundae! Fast delivery po. (order 1140),5,5
+s5pd,b4cd8e8e-4534-d94e-4649-dea5820d311a,2025-05-12 02:17:30+00:00,2025-05-12 02:17:30+00:00,"Packaging leaked, mango shake spilled everywhere. (order 2650)",1,4
+q5zo,261b5841-8265-c978-9be6-29dbd59e3e53,2025-05-26 20:44:01+00:00,2025-05-26 20:44:01+00:00,The spaghetti was cold and not fresh. (order 1957),1,1
+s5pd,3ddd9859-7875-e73f-9958-80fb5e209080,2025-05-25 05:05:43+00:00,2025-05-25 05:05:43+00:00,"Packaging leaked, spaghetti spilled everywhere. (order 4512)",2,3
+q7ru,53752bd2-8102-a241-0ee3-b911264103c5,2025-05-26 23:02:39+00:00,2025-05-26 23:02:39+00:00,Ordered gravy and it was worth it. (order 8391),4,5
+s6qe,e3231fe9-20bf-8361-1e4f-ed4c547d9b70,2025-05-24 07:42:52+00:00,2025-05-24 07:42:52+00:00,Sarap ng fries! Fast delivery po. (order 9089),4,5
+q7ru,1dbb2fb1-af4c-dfb5-2c0d-acc390258697,2025-05-03 10:17:25+00:00,2025-05-03 10:17:25+00:00,"Great service, fries tasted fresh and hot. (order 9828)",4,5
+s5rh,05221a0f-c617-0c37-0115-a71d53e0472c,2025-05-21 11:58:25+00:00,2025-05-21 11:58:25+00:00,Ordered rice and it was worth it. (order 6044),4,5
+r2le,dc791848-fc28-6e97-a02a-c240ae41bc78,2025-05-14 14:25:28+00:00,2025-05-14 14:25:28+00:00,The peach mango pie was cold and not fresh. (order 4678),2,3
+s5pd,4035d97c-1d07-d20c-23b2-6ad158d683c0,2025-05-17 00:17:05+00:00,2025-05-17 00:17:05+00:00,Sarap ng rice! Fast delivery po. (order 2993),4,5
+v5so,4ccbe4bf-1a6b-f371-ffaf-f116b994f614,2025-05-05 10:58:41+00:00,2025-05-05 10:58:41+00:00,"Great service, peach mango pie tasted fresh and hot. (order 2267)",5,5
+f8uo,5f3f23f3-663a-4f3a-ecfe-ba262397c884,2025-05-04 19:14:48+00:00,2025-05-04 19:14:48+00:00,"Order was incomplete, missing rice and no rice. (order 1510)",1,4
+s0dm,ca7e0f4b-cdb6-4aa5-ec5f-80dd5a346e04,2025-05-06 10:44:11+00:00,2025-05-06 10:44:11+00:00,"Great service, spaghetti tasted fresh and hot. (order 6272)",4,5
+m7kk,9ee213b9-939e-f122-add3-1ecc17508f8c,2025-05-20 16:02:56+00:00,2025-05-20 16:02:56+00:00,Ordered gravy and it was worth it. (order 5441),5,5
+q0ey,4d7be03f-a1fa-8df8-382a-1bd2e5f84260,2025-05-15 14:48:04+00:00,2025-05-15 14:48:04+00:00,Sarap ng peach mango pie! Fast delivery po. (order 7451),4,5
+s6qe,8bc3d38a-4645-3b16-6f42-bff6e5b0fcb2,2025-05-11 10:31:12+00:00,2025-05-11 10:31:12+00:00,"Late delivery, waited 41 minutes for my peach mango pie. (order 4941)",1,5
+s5pd,5f9c3b5b-beb2-cca9-1a8f-973eb578afa0,2025-05-20 13:51:50+00:00,2025-05-20 13:51:50+00:00,Sarap ng rice! Fast delivery po. (order 3065),4,5
+s0dm,720b6f48-4ee1-7958-9e79-c6e507c93091,2025-05-29 04:42:27+00:00,2025-05-29 04:42:27+00:00,Sarap ng rice! Fast delivery po. (order 9312),4,5
+m7kk,c4731c46-d925-9496-cd0d-fb4bd7726d00,2025-05-24 11:59:02+00:00,2025-05-24 11:59:02+00:00,"Wrong order, I asked for chicken but got something else. (order 4543)",1,3
+f8uo,99db7b23-fa09-5573-1e2c-0ef767d80702,2025-05-22 08:18:29+00:00,2025-05-22 08:18:29+00:00,"Great service, gravy tasted fresh and hot. (order 7254)",5,5
+q7ru,f13a0899-8fd9-949c-bf3a-a50a612753f1,2025-05-07 10:27:49+00:00,2025-05-07 10:27:49+00:00,"Order was incomplete, missing peach mango pie and no rice. (order 1158)",2,5
+q9rg,0da3625d-7644-d38c-9b14-573567f86286,2025-05-20 19:51:23+00:00,2025-05-20 19:51:23+00:00,Staff were rude about my palabok request. (order 7064),1,5
+q9rg,c361442e-8211-6c71-87cb-2d1123bb2e3a,2025-05-29 12:21:37+00:00,2025-05-29 12:21:37+00:00,"Great service, burger tasted fresh and hot. (order 2820)",5,5
+f8uo,3d644b75-9f2d-c62d-ceeb-d5c2ed72f011,2025-05-12 21:38:51+00:00,2025-05-12 21:38:51+00:00,Ordered peach mango pie and it was worth it. (order 8764),4,5
+s0dm,58a43d4e-ba2e-d757-e138-1e126c220d3f,2025-05-16 05:29:07+00:00,2025-05-16 05:29:07+00:00,"Great service, sundae tasted fresh and hot. (order 1664)",4,5
+s5pd,d0ee4266-c100-0bea-4b3f-1d205bd6a94d,2025-05-19 06:25:30+00:00,2025-05-19 06:25:30+00:00,Ordered burger and it was worth it. (order 7798),4,5
+f8uo,8b044551-2c15-4307-8356-d01de431ae89,2025-05-06 12:14:19+00:00,2025-05-06 12:14:19+00:00,"Average experience, fries was okay lang. (order 6595)",3,5
+m7kk,a1b0b3a8-621b-ed79-358f-0efbe5b5d483,2025-05-24 07:32:19+00:00,2025-05-24 07:32:19+00:00,Ordered sundae and it was worth it. (order 1354),4,5
+r2le,543c859b-f84b-ef6b-f991-639555ea8c2b,2025-05-13 01:21:11+00:00,2025-05-13 01:21:11+00:00,Ordered palabok and it was worth it. (order 2633),5,5
+m7kk,8ac21475-661b-8e26-70cb-730c6e96f9b8,2025-05-10 09:45:22+00:00,2025-05-10 09:45:22+00:00,"May hair sa mango shake, hindi okay. (order 9071)",1,5
+n2gn,06b69ab4-cc8b-dd03-1be5-9f386a245782,2025-05-19 06:12:44+00:00,2025-05-19 06:12:44+00:00,"Average experience, spaghetti was okay lang. (order 1195)",3,5
+m7kk,eaff520b-49db-5c12-d0a0-1524cc4145bf,2025-05-25 08:55:08+00:00,2025-05-25 08:55:08+00:00,"May hair sa gravy, hindi okay. (order 7177)",1,4
+q7ru,bc6f6237-b466-120d-a240-998ecf95442d,2025-05-20 06:00:40+00:00,2025-05-20 06:00:40+00:00,Sarap ng chicken! Fast delivery po. (order 8609),5,5
+r0iu,6c47c6d9-fb6e-b3a5-3fdd-8d5ecdc9fb5e,2025-05-27 09:56:59+00:00,2025-05-27 09:56:59+00:00,Ordered rice and it was worth it. (order 1087),5,5
+v5so,8ecfafe3-ef78-4c8f-894e-cb0dc667b0a8,2025-05-04 16:36:47+00:00,2025-05-04 16:36:47+00:00,"Small portion of gravy, sobrang liit. (order 4918)",1,4
+q7ru,30b3858e-b981-0331-8402-6d89ef8f6f23,2025-05-02 23:08:03+00:00,2025-05-02 23:08:03+00:00,The burger was cold and not fresh. (order 4861),2,5
+s5rh,a4352c10-1837-1c67-8f59-b48116f59e48,2025-05-19 18:52:22+00:00,2025-05-19 18:52:22+00:00,"Late delivery, waited 66 minutes for my mango shake. (order 1792)",2,1
+p8br,2aacba42-6a62-13e1-b912-6cea472fc3b4,2025-05-23 15:25:46+00:00,2025-05-23 15:25:46+00:00,"Great service, fries tasted fresh and hot. (order 6111)",5,5
+n2gn,6ae85efa-cd94-54e3-8068-0348fdf9117b,2025-05-22 18:45:23+00:00,2025-05-22 18:45:23+00:00,"Small portion of rice, sobrang liit. (order 9760)",1,4
+q0ey,911eace3-426b-7d57-26c7-cfe5ed9d7dcb,2025-05-18 11:25:11+00:00,2025-05-18 11:25:11+00:00,The palabok was cold and not fresh. (order 5561),2,3
+r2le,41485039-422a-fd57-2488-bce5eda92bb4,2025-05-17 07:36:06+00:00,2025-05-17 07:36:06+00:00,"Late delivery, waited 76 minutes for my peach mango pie. (order 6906)",1,3
+f8uo,324e10e6-39d5-9764-40b2-82f6f574c633,2025-05-07 07:45:57+00:00,2025-05-07 07:45:57+00:00,"May hair sa peach mango pie, hindi okay. (order 3441)",2,5
+r0iu,75e3944e-8dcd-5310-23a2-258f93de63d6,2025-05-12 15:25:13+00:00,2025-05-12 15:25:13+00:00,"Great service, peach mango pie tasted fresh and hot. (order 8032)",4,5
+q5zo,07bf29b5-0eb9-f2ef-aad3-fcf4c943be93,2025-05-08 10:21:07+00:00,2025-05-08 10:21:07+00:00,Ordered chicken and it was worth it. (order 2264),5,5
+q0ey,3dc07bbb-ed6e-4725-12fc-a4ed8bdd915d,2025-05-27 03:24:01+00:00,2025-05-27 03:24:01+00:00,"Average experience, palabok was okay lang. (order 3116)",3,5
+r2le,39a01c4f-2da5-4a07-d6ae-4caebfc24715,2025-05-18 07:46:25+00:00,2025-05-18 07:46:25+00:00,The spaghetti was cold and not fresh. (order 7507),2,3
+q0ey,059b5c77-76a4-d6e5-b493-c84235763838,2025-05-15 12:17:04+00:00,2025-05-15 12:17:04+00:00,"Packaging leaked, mango shake spilled everywhere. (order 9426)",1,3
+r0iu,0d541900-0ee9-5a3a-9e4c-d6034140e6b1,2025-05-22 12:49:23+00:00,2025-05-22 12:49:23+00:00,"Great service, peach mango pie tasted fresh and hot. (order 7105)",5,5
+r2le,9624d494-a228-587a-6f6f-545bda9ee69b,2025-05-06 11:05:33+00:00,2025-05-06 11:05:33+00:00,"Great service, gravy tasted fresh and hot. (order 2692)",5,5
+s5rh,a92daea2-6242-0fd3-f27c-fa11d1bc7a14,2025-05-11 07:12:05+00:00,2025-05-11 07:12:05+00:00,Ordered rice and it was worth it. (order 2991),5,5
+v5so,c36a9864-fc74-1d8c-3398-63efcf019ed9,2025-05-06 20:50:55+00:00,2025-05-06 20:50:55+00:00,Sarap ng peach mango pie! Fast delivery po. (order 1059),4,5
+n2gn,8deb1729-ebde-d950-abac-4a78abec2357,2025-05-09 03:28:17+00:00,2025-05-09 03:28:17+00:00,The mango shake was cold and not fresh. (order 1617),2,4
+r2le,d5734e1a-d4be-2c52-ab56-46e11904f4cd,2025-05-24 23:31:25+00:00,2025-05-24 23:31:25+00:00,"Not bad, not great. spaghetti was just normal. (order 5456)",3,5
+q7ru,bae95d91-d2a9-59a4-64d9-4b3e36ded715,2025-05-24 17:05:31+00:00,2025-05-24 17:05:31+00:00,"May hair sa burger, hindi okay. (order 1734)",1,3
+v5so,9866ba58-2c58-36b8-f4f5-9c8c30549cc9,2025-05-22 10:42:18+00:00,2025-05-22 10:42:18+00:00,"Order was incomplete, missing chicken and no rice. (order 7924)",1,4
+r2le,fb41adad-9607-cf15-e0a3-7d11a89c4b65,2025-05-18 11:07:02+00:00,2025-05-18 11:07:02+00:00,Sarap ng rice! Fast delivery po. (order 4812),4,5
+r0iu,2d417214-9c50-e95f-d584-b2460b50ad7f,2025-05-23 06:08:38+00:00,2025-05-23 06:08:38+00:00,Sarap ng chicken! Fast delivery po. (order 1848),5,5
+v5so,90c05631-d5e3-337c-ddb0-01b7fd95e4f1,2025-05-04 03:35:07+00:00,2025-05-04 03:35:07+00:00,"May hair sa spaghetti, hindi okay. (order 9209)",1,1
+s0dm,787b281c-5a29-396e-e7dc-97f644963ff3,2025-05-20 03:29:15+00:00,2025-05-20 03:29:15+00:00,Ordered rice and it was worth it. (order 5936),5,5
+v5so,263eec0b-cb93-8ebf-513b-4224bfbaf77d,2025-05-29 13:51:52+00:00,2025-05-29 13:51:52+00:00,"Order was incomplete, missing mango shake and no rice. (order 5990)",1,3
+s0dm,0974ba91-1d0e-fd5f-94ec-71a6935db824,2025-05-02 03:31:53+00:00,2025-05-02 03:31:53+00:00,Sarap ng sundae! Fast delivery po. (order 9516),5,5
+n2gn,952d99f7-5ec2-a92c-a330-d7b008d27886,2025-05-27 17:49:31+00:00,2025-05-27 17:49:31+00:00,Sarap ng chicken! Fast delivery po. (order 7034),4,5
+s0dm,e8ec6597-2924-52b2-ec2f-23e100df3854,2025-05-27 09:54:18+00:00,2025-05-27 09:54:18+00:00,"Not bad, not great. chicken was just normal. (order 9193)",3,5
+f8uo,6bbd6a3c-8236-47d0-dde6-3f075134151e,2025-05-20 14:40:00+00:00,2025-05-20 14:40:00+00:00,"Wrong order, I asked for gravy but got something else. (order 2767)",2,3
+f8uo,c12d512f-43f8-9eed-ca59-7decd1e3ce9b,2025-05-12 23:21:57+00:00,2025-05-12 23:21:57+00:00,Sarap ng peach mango pie! Fast delivery po. (order 2039),5,5
+q5zo,446d7598-f3d0-5037-efaa-4c5ce786ba33,2025-05-09 06:30:59+00:00,2025-05-09 06:30:59+00:00,Ordered peach mango pie and it was worth it. (order 2227),4,5
+q5zo,0c0fd5b5-7afc-e949-b8c1-a06046f1f3c1,2025-05-05 19:08:25+00:00,2025-05-05 19:08:25+00:00,"Packaging leaked, spaghetti spilled everywhere. (order 4450)",1,3
+r0iu,8423fa5b-dc00-9da5-4bc9-afd3ed004c2c,2025-05-17 11:44:19+00:00,2025-05-17 11:44:19+00:00,Ordered fries and it was worth it. (order 6168),5,5
+q7ru,8e979917-e309-ec61-29ef-95e9bff18e2d,2025-05-21 06:25:05+00:00,2025-05-21 06:25:05+00:00,"Order was incomplete, missing sundae and no rice. (order 6168)",1,5
+q0ey,f949a9f1-214a-a97c-9662-95991d61153a,2025-05-12 07:16:37+00:00,2025-05-12 07:16:37+00:00,Sarap ng rice! Fast delivery po. (order 4234),4,5
+n2gn,ed53bda4-55bd-ab5f-74c4-72bbf65ebffc,2025-05-18 12:57:09+00:00,2025-05-18 12:57:09+00:00,Sarap ng spaghetti! Fast delivery po. (order 1905),4,5
+n2gn,e6103b1e-40d9-24ad-2a15-6e4708427a40,2025-05-24 17:25:30+00:00,2025-05-24 17:25:30+00:00,Ordered fries and it was worth it. (order 1228),5,5
+s6qe,359da954-3343-b7a5-8735-5806f22343ef,2025-05-02 16:53:58+00:00,2025-05-02 16:53:58+00:00,"Late delivery, waited 63 minutes for my fries. (order 3839)",1,1
+s5pd,3001b914-2e76-dd6c-9825-5bb431fb56fa,2025-05-04 13:36:30+00:00,2025-05-04 13:36:30+00:00,"Small portion of rice, sobrang liit. (order 7422)",1,3
+v5so,a8be977a-1ad2-1096-ee16-ca5a0549ae39,2025-05-24 15:47:32+00:00,2025-05-24 15:47:32+00:00,Sarap ng peach mango pie! Fast delivery po. (order 1379),4,5
+m7kk,31fec1fe-6b91-461d-a59d-054b12f5b904,2025-05-17 10:50:09+00:00,2025-05-17 10:50:09+00:00,Sarap ng peach mango pie! Fast delivery po. (order 6629),4,5
+q0ey,93617cce-bd06-a949-ae34-b1a8999775e4,2025-05-24 04:27:06+00:00,2025-05-24 04:27:06+00:00,Ordered mango shake and it was worth it. (order 9209),4,5
+v5so,4d308418-8642-6baa-d1c4-4202acf67f8d,2025-05-14 00:33:15+00:00,2025-05-14 00:33:15+00:00,Ordered mango shake and it was worth it. (order 3709),5,5
+n2gn,c1e335a6-9ac7-640d-03c1-412d4f6c1972,2025-05-13 09:32:43+00:00,2025-05-13 09:32:43+00:00,Ordered palabok and it was worth it. (order 5245),5,5
+p8br,ecedd0c8-79db-1796-b312-bb95358ab2cb,2025-05-22 13:28:45+00:00,2025-05-22 13:28:45+00:00,Sarap ng mango shake! Fast delivery po. (order 9322),5,5
+f8uo,df1ca14a-5b37-c7a2-1c79-0ecfa456a270,2025-05-03 15:12:21+00:00,2025-05-03 15:12:21+00:00,Sarap ng gravy! Fast delivery po. (order 8165),4,5
+r0iu,569192c8-5310-fbc7-03d4-784260f4f163,2025-05-15 21:01:42+00:00,2025-05-15 21:01:42+00:00,Ordered spaghetti and it was worth it. (order 1885),5,5
+s5pd,d22cda44-fd32-44f2-abe6-3c701eb0db42,2025-05-16 22:53:40+00:00,2025-05-16 22:53:40+00:00,"Great service, burger tasted fresh and hot. (order 2339)",4,5
+m7kk,b3577755-a4e0-880a-f65f-28ee06f70355,2025-05-12 06:57:58+00:00,2025-05-12 06:57:58+00:00,Staff were rude about my spaghetti request. (order 6583),1,4
+r0iu,ed590374-6ba1-bb2b-60c5-a3164b334ccc,2025-05-15 16:27:20+00:00,2025-05-15 16:27:20+00:00,Ordered rice and it was worth it. (order 6993),5,5
+s6qe,a1374ada-3da2-56de-9e16-6ea50acf264a,2025-05-30 12:12:21+00:00,2025-05-30 12:12:21+00:00,"Great service, chicken tasted fresh and hot. (order 4794)",5,5
+s5rh,5c2f66a9-e10f-238a-b801-fbbcbe6a99e7,2025-05-15 12:39:24+00:00,2025-05-15 12:39:24+00:00,Staff were rude about my palabok request. (order 3490),1,5
+q0ey,6fdebbf7-5eea-1539-fdf8-30f907fbdd18,2025-05-08 02:33:09+00:00,2025-05-08 02:33:09+00:00,Sarap ng spaghetti! Fast delivery po. (order 3799),5,5
+s6qe,8c4d1dd7-cf76-6ede-4ad3-6fb5a55483e3,2025-05-29 07:57:25+00:00,2025-05-29 07:57:25+00:00,"May hair sa rice, hindi okay. (order 2827)",2,3
+q5zo,9b0a7d25-dec6-dd5a-3877-202b804b4b70,2025-05-06 13:56:42+00:00,2025-05-06 13:56:42+00:00,"Late delivery, waited 70 minutes for my spaghetti. (order 9059)",1,3
+q5zo,4ac4430a-2135-a722-29be-8d8282e66b1d,2025-05-25 23:03:28+00:00,2025-05-25 23:03:28+00:00,"Order was incomplete, missing fries and no rice. (order 9441)",2,5
+v5so,89b6df05-08ed-9a49-024b-5a590e155d2a,2025-05-04 05:05:22+00:00,2025-05-04 05:05:22+00:00,"Order was incomplete, missing burger and no rice. (order 1344)",1,3
+f8uo,94eafc85-4b9c-eb25-4429-c9f9333a6521,2025-05-23 18:22:34+00:00,2025-05-23 18:22:34+00:00,"Great service, peach mango pie tasted fresh and hot. (order 4462)",5,5
+s6qe,b3574c27-8e2a-1e1a-f85e-a4263d145248,2025-05-03 21:38:19+00:00,2025-05-03 21:38:19+00:00,"Great service, fries tasted fresh and hot. (order 7413)",4,5
+q9rg,17fb3543-a3e0-2767-816f-e1272f5f4baa,2025-05-28 07:24:50+00:00,2025-05-28 07:24:50+00:00,Staff were rude about my sundae request. (order 1262),1,4
+s5rh,266a1d83-7173-ed44-d53d-cf4f1014e6ca,2025-05-08 02:27:01+00:00,2025-05-08 02:27:01+00:00,"Late delivery, waited 33 minutes for my spaghetti. (order 6142)",1,4
+p8br,aa2e29a4-3a51-9f3c-cb20-005333423aa2,2025-05-22 11:34:30+00:00,2025-05-22 11:34:30+00:00,"Great service, sundae tasted fresh and hot. (order 2462)",5,5
+q7ru,be112bc1-cfc2-6411-c949-7dc4f3dfe94b,2025-05-05 05:51:20+00:00,2025-05-05 05:51:20+00:00,"Order was incomplete, missing fries and no rice. (order 2899)",1,4
+s5pd,31de54a5-c3d4-a267-4073-d07cb953cdce,2025-05-02 13:35:20+00:00,2025-05-02 13:35:20+00:00,Sarap ng rice! Fast delivery po. (order 5073),5,5
+f8uo,d4fed542-3e97-3b1f-ee86-2ab46d147d54,2025-05-05 08:08:00+00:00,2025-05-05 08:08:00+00:00,Staff were rude about my mango shake request. (order 7332),2,1
+v5so,4dc696d9-8842-c61c-46e4-2744e2ade707,2025-05-22 04:40:01+00:00,2025-05-22 04:40:01+00:00,"Late delivery, waited 45 minutes for my gravy. (order 2184)",2,3
+r0iu,82e0766d-78a8-1fb3-f546-3276656385ef,2025-05-16 08:02:21+00:00,2025-05-16 08:02:21+00:00,Sarap ng palabok! Fast delivery po. (order 6765),5,5
+p8br,2abbfcc2-2645-5098-ba11-fc33b61e093d,2025-05-27 15:04:57+00:00,2025-05-27 15:04:57+00:00,"Wrong order, I asked for spaghetti but got something else. (order 3076)",2,1
+m7kk,2bea3fc4-50b1-c7ab-a522-7b6f5b1fb582,2025-05-12 10:17:38+00:00,2025-05-12 10:17:38+00:00,"Great service, gravy tasted fresh and hot. (order 5159)",4,5
+s5pd,ea97b607-731e-33ac-e2e7-b3395a6f5d99,2025-05-27 16:45:25+00:00,2025-05-27 16:45:25+00:00,"Great service, spaghetti tasted fresh and hot. (order 3523)",5,5
+s0dm,0bffe10f-fc31-5153-08f3-ff1888dbf8cc,2025-05-24 06:45:09+00:00,2025-05-24 06:45:09+00:00,"Great service, sundae tasted fresh and hot. (order 4060)",5,5
+q0ey,80ec1814-c821-d433-d9ef-b08edba5913f,2025-05-18 05:57:25+00:00,2025-05-18 05:57:25+00:00,Ordered sundae and it was worth it. (order 9318),5,5
+m7kk,fa2090ab-085a-75c6-601d-7e36f2d4e1c8,2025-05-09 23:06:51+00:00,2025-05-09 23:06:51+00:00,Sarap ng sundae! Fast delivery po. (order 2972),5,5
+s5pd,5c17eead-3e8d-3018-6728-14349036b7d0,2025-05-16 21:03:34+00:00,2025-05-16 21:03:34+00:00,"Great service, fries tasted fresh and hot. (order 5987)",5,5
+r0iu,e3ec24e0-8193-94ee-5e6f-5ca83906c250,2025-05-07 13:48:55+00:00,2025-05-07 13:48:55+00:00,"Order was incomplete, missing spaghetti and no rice. (order 2591)",1,3
+q7ru,99ab1f99-8a19-de64-e3bd-cc05e6add02f,2025-05-25 17:20:02+00:00,2025-05-25 17:20:02+00:00,"Packaging leaked, chicken spilled everywhere. (order 9367)",1,1
+r2le,6edfbaf9-320a-2278-5b0a-90ecdd3a1627,2025-05-25 21:02:55+00:00,2025-05-25 21:02:55+00:00,Ordered peach mango pie and it was worth it. (order 3996),5,5
+r0iu,29e14534-056d-543c-354f-c5f4c5c3359b,2025-05-07 11:38:13+00:00,2025-05-07 11:38:13+00:00,The fries was cold and not fresh. (order 3331),1,1
+f8uo,a7eece16-a4d1-9314-70f5-cdfd164ab910,2025-05-11 06:18:38+00:00,2025-05-11 06:18:38+00:00,"Late delivery, waited 69 minutes for my sundae. (order 4888)",1,4
+n2gn,0d684a44-e6b8-b19a-0944-c4fb8d564ee4,2025-05-24 07:39:48+00:00,2025-05-24 07:39:48+00:00,"Order was incomplete, missing peach mango pie and no rice. (order 6178)",2,3
+q9rg,91323f9e-eeec-9e2b-bdd4-66dbaa0e4f1b,2025-05-16 11:28:16+00:00,2025-05-16 11:28:16+00:00,Sarap ng gravy! Fast delivery po. (order 9375),4,5
+m7kk,124d37a7-d9df-e7d6-6a61-2d8d5686e719,2025-05-24 08:18:44+00:00,2025-05-24 08:18:44+00:00,Sarap ng peach mango pie! Fast delivery po. (order 2467),5,5
+s5pd,d1454709-d58d-e3b6-4333-1459502540d7,2025-05-11 23:04:01+00:00,2025-05-11 23:04:01+00:00,"Order was incomplete, missing sundae and no rice. (order 6365)",1,3
+r2le,0c710261-4a70-c70a-a23a-732c29901ff8,2025-05-15 07:08:05+00:00,2025-05-15 07:08:05+00:00,Staff were rude about my mango shake request. (order 1196),2,5
+q5zo,9bca1c4e-4803-93b6-9376-cda07e80af8e,2025-05-28 10:54:12+00:00,2025-05-28 10:54:12+00:00,"Average experience, peach mango pie was okay lang. (order 6840)",3,5
+s5pd,91270564-be95-31b3-85b7-e13d5b5b3414,2025-05-20 06:32:44+00:00,2025-05-20 06:32:44+00:00,"Great service, sundae tasted fresh and hot. (order 2549)",4,5
+q0ey,3f637df1-a3c4-8af4-bafd-78e209aa4c07,2025-05-12 18:59:37+00:00,2025-05-12 18:59:37+00:00,Sarap ng palabok! Fast delivery po. (order 8882),5,5
+s0dm,eac283d2-53c7-52ba-b318-6bd87bf8528e,2025-05-28 16:04:23+00:00,2025-05-28 16:04:23+00:00,Ordered burger and it was worth it. (order 8727),5,5
+s6qe,8fedf0c0-b976-5605-8d7b-7f5762d15f0b,2025-05-01 15:24:34+00:00,2025-05-01 15:24:34+00:00,Ordered peach mango pie and it was worth it. (order 7515),5,5
+r2le,d254eddb-5e49-4e61-b9d4-8fa2d739ac08,2025-05-03 12:05:53+00:00,2025-05-03 12:05:53+00:00,Ordered gravy and it was worth it. (order 7113),5,5
+f8uo,31fab544-5b69-6159-df25-2e31c20c22f6,2025-05-22 10:48:22+00:00,2025-05-22 10:48:22+00:00,"Not bad, not great. rice was just normal. (order 2445)",3,5
+q7ru,022501b8-7a71-282c-7d8b-ff24919a818e,2025-05-09 10:03:16+00:00,2025-05-09 10:03:16+00:00,"Small portion of burger, sobrang liit. (order 6524)",1,4
+v5so,fe5c53d9-667b-6a16-fcd1-d8a33557aa4f,2025-05-25 17:39:31+00:00,2025-05-25 17:39:31+00:00,Sarap ng burger! Fast delivery po. (order 3679),5,5
+q9rg,bdd52e83-e969-f04c-ce31-b56e2e33d87a,2025-05-07 09:22:13+00:00,2025-05-07 09:22:13+00:00,"Wrong order, I asked for spaghetti but got something else. (order 6405)",1,3
+s5rh,9d9830d7-8519-e301-2b76-94064fa3e7be,2025-05-27 19:16:16+00:00,2025-05-27 19:16:16+00:00,Sarap ng palabok! Fast delivery po. (order 9363),4,5
+s6qe,1e7adbdb-5728-ca5a-fb37-b6ced03ce695,2025-05-01 07:30:05+00:00,2025-05-01 07:30:05+00:00,"Great service, peach mango pie tasted fresh and hot. (order 3532)",5,5
+q5zo,5d1ff705-713e-7db4-8880-d14ad09f7fe7,2025-05-22 19:35:49+00:00,2025-05-22 19:35:49+00:00,"Wrong order, I asked for rice but got something else. (order 8201)",2,4
+p8br,799bac6e-2e96-b4da-65ac-84287181d777,2025-05-07 15:58:33+00:00,2025-05-07 15:58:33+00:00,"Late delivery, waited 64 minutes for my chicken. (order 7349)",1,1
+s6qe,594afa3a-e9a3-3aee-4a6d-4bfd63c5b89c,2025-05-24 16:53:52+00:00,2025-05-24 16:53:52+00:00,Ordered burger and it was worth it. (order 8372),5,5
+r0iu,109f165e-abf6-e6e2-cc70-61700f80bae3,2025-05-28 00:17:28+00:00,2025-05-28 00:17:28+00:00,Sarap ng peach mango pie! Fast delivery po. (order 1451),5,5
+v5so,77e1bdc7-bf46-1af0-0dc5-64df636958ae,2025-05-05 22:25:16+00:00,2025-05-05 22:25:16+00:00,Sarap ng mango shake! Fast delivery po. (order 6493),4,5
+s5pd,6d5d7619-dda4-38ce-8a81-1aef66b87a8c,2025-05-08 23:17:51+00:00,2025-05-08 23:17:51+00:00,Sarap ng mango shake! Fast delivery po. (order 2573),5,5
+v5so,9c6b8aa4-2320-8544-f8a3-ba1d59964812,2025-05-08 02:02:59+00:00,2025-05-08 02:02:59+00:00,Ordered mango shake and it was worth it. (order 6234),5,5
+s5rh,0d761339-6cda-28e8-1a5b-09d8b2fc497e,2025-05-06 00:28:22+00:00,2025-05-06 00:28:22+00:00,"May hair sa fries, hindi okay. (order 3551)",1,1
+q7ru,b77c2bb5-7cb3-c3fe-6335-134603a02ba7,2025-05-20 07:44:12+00:00,2025-05-20 07:44:12+00:00,Sarap ng rice! Fast delivery po. (order 5589),5,5
+q9rg,721e8405-2e01-f8f0-7d46-14f619ae9a17,2025-05-09 10:53:39+00:00,2025-05-09 10:53:39+00:00,Staff were rude about my spaghetti request. (order 5745),2,4
+q9rg,b940c6c6-574d-ece6-a2af-dd0fef5145d5,2025-05-28 03:17:27+00:00,2025-05-28 03:17:27+00:00,"Small portion of chicken, sobrang liit. (order 9098)",1,3
+s6qe,3db3af93-2a84-6be0-37d7-adfae85d4a78,2025-05-27 00:47:14+00:00,2025-05-27 00:47:14+00:00,Sarap ng mango shake! Fast delivery po. (order 7457),4,5
+s6qe,079b38ca-f150-9089-6b74-bfd1540a3d84,2025-05-03 23:41:48+00:00,2025-05-03 23:41:48+00:00,The peach mango pie was cold and not fresh. (order 6258),1,3
+f8uo,b2d7fd3d-fed6-e014-65be-a20250440b2d,2025-05-11 21:40:50+00:00,2025-05-11 21:40:50+00:00,Staff were rude about my peach mango pie request. (order 5728),2,1
+m7kk,d6fd5c1b-9d98-c52c-c7b5-cb07c89ca496,2025-05-30 07:58:23+00:00,2025-05-30 07:58:23+00:00,Sarap ng burger! Fast delivery po. (order 6737),5,5
+v5so,ceec2aa7-0103-376f-6f18-285a1882a2d3,2025-05-15 06:09:38+00:00,2025-05-15 06:09:38+00:00,"Small portion of chicken, sobrang liit. (order 4338)",1,3
+s0dm,5357027c-6fdf-a20f-6026-b2f024ed9e01,2025-05-17 12:31:29+00:00,2025-05-17 12:31:29+00:00,"Great service, gravy tasted fresh and hot. (order 3939)",5,5
+s6qe,89b0124c-f854-0164-2a2c-a711288bdb4b,2025-05-10 09:57:33+00:00,2025-05-10 09:57:33+00:00,Sarap ng rice! Fast delivery po. (order 4417),5,5
+q7ru,55761f8c-d984-9712-2240-a87f6e68eb72,2025-05-07 07:19:28+00:00,2025-05-07 07:19:28+00:00,"Great service, gravy tasted fresh and hot. (order 9554)",5,5
+n2gn,3c2a2f21-39ef-2a24-2c95-2a4fc7779d9a,2025-05-18 09:49:49+00:00,2025-05-18 09:49:49+00:00,Ordered sundae and it was worth it. (order 1339),5,5
+q0ey,feed7d7f-9097-6dee-7808-cedd886b8efc,2025-05-07 11:37:14+00:00,2025-05-07 11:37:14+00:00,"Average experience, mango shake was okay lang. (order 2470)",3,5
+q7ru,876ef9a7-07a2-eca2-79a5-16986235c503,2025-05-04 03:33:27+00:00,2025-05-04 03:33:27+00:00,"Packaging leaked, gravy spilled everywhere. (order 6710)",1,1
+v5so,84db8bc6-d1d6-e349-4458-3b620acada4a,2025-05-15 18:13:09+00:00,2025-05-15 18:13:09+00:00,The fries was cold and not fresh. (order 1082),1,4
+s0dm,93a462e8-fe7a-d2f1-ee30-6b36b7f82171,2025-05-22 14:54:40+00:00,2025-05-22 14:54:40+00:00,Sarap ng chicken! Fast delivery po. (order 2717),5,5
+s6qe,eeb0b5f2-5951-4ddd-a5e6-a9315f181bff,2025-05-21 22:21:18+00:00,2025-05-21 22:21:18+00:00,Ordered mango shake and it was worth it. (order 3338),5,5
+r0iu,3d6e0853-3ced-ae61-2513-468010b6fb75,2025-05-10 11:56:09+00:00,2025-05-10 11:56:09+00:00,"Small portion of palabok, sobrang liit. (order 4374)",2,5
+s5rh,d1a19f05-d20b-ad47-d0a8-cded2c1ceafe,2025-05-03 15:08:13+00:00,2025-05-03 15:08:13+00:00,Ordered mango shake and it was worth it. (order 2562),4,5
+s6qe,5fd5e88f-a91f-07c0-c588-b7f6b1f8defa,2025-05-12 10:36:08+00:00,2025-05-12 10:36:08+00:00,"Packaging leaked, palabok spilled everywhere. (order 3175)",1,1
+r0iu,1e02a143-596f-2b64-0f60-76ad95b14b06,2025-05-18 16:09:29+00:00,2025-05-18 16:09:29+00:00,"May hair sa burger, hindi okay. (order 9571)",2,4
+m7kk,0656413d-49c8-78ac-2684-822021426ae8,2025-05-18 17:44:58+00:00,2025-05-18 17:44:58+00:00,"Great service, palabok tasted fresh and hot. (order 1312)",4,5
+q9rg,8055ca81-9a4a-31b4-8b4a-1ef67844082b,2025-05-05 11:01:14+00:00,2025-05-05 11:01:14+00:00,"Great service, mango shake tasted fresh and hot. (order 8061)",4,5
+s0dm,5135c190-bbd8-aa00-d520-bf347a436450,2025-05-19 10:34:18+00:00,2025-05-19 10:34:18+00:00,Staff were rude about my palabok request. (order 9574),1,1
+s0dm,3225fc2f-e805-64c2-e20d-c1b21b0ff6a7,2025-05-18 05:30:21+00:00,2025-05-18 05:30:21+00:00,"Small portion of peach mango pie, sobrang liit. (order 2575)",1,5
+q0ey,9c821092-7cd1-686b-4eaf-fe591769f53d,2025-05-12 09:10:44+00:00,2025-05-12 09:10:44+00:00,"Great service, chicken tasted fresh and hot. (order 8075)",4,5
+p8br,9ed41ad0-e8ae-f34f-46da-2ba9076b44ad,2025-05-29 21:29:56+00:00,2025-05-29 21:29:56+00:00,Sarap ng rice! Fast delivery po. (order 1670),4,5
+q9rg,83806fc9-44d5-76ee-0e03-21fe88b53b26,2025-05-22 10:32:24+00:00,2025-05-22 10:32:24+00:00,"Not bad, not great. spaghetti was just normal. (order 8826)",3,5
+q7ru,65d64407-a89f-a779-f936-6ed1828d23f6,2025-05-16 13:57:54+00:00,2025-05-16 13:57:54+00:00,Sarap ng mango shake! Fast delivery po. (order 3991),5,5
+r0iu,4e6db796-387e-c319-a15b-69fcc083db72,2025-05-24 04:12:59+00:00,2025-05-24 04:12:59+00:00,Ordered palabok and it was worth it. (order 7527),5,5
+p8br,4f2f2f6b-d6bf-0959-d86f-2a2e425928f8,2025-05-18 10:58:31+00:00,2025-05-18 10:58:31+00:00,"May hair sa gravy, hindi okay. (order 2897)",1,3
+q7ru,e91632a2-91da-015b-bac9-bc56783bd584,2025-05-22 15:20:26+00:00,2025-05-22 15:20:26+00:00,"May hair sa gravy, hindi okay. (order 1622)",1,3
+s6qe,0310ce00-4886-e278-7643-7974c8f6d742,2025-05-04 03:28:02+00:00,2025-05-04 03:28:02+00:00,The burger was cold and not fresh. (order 5401),2,3
+q0ey,9ea88b81-9afe-7657-527e-850eaf6bec1f,2025-05-05 18:02:14+00:00,2025-05-05 18:02:14+00:00,Ordered burger and it was worth it. (order 2835),5,5
+m7kk,ade96e53-dfb0-008e-96ca-437157ff76e1,2025-05-26 17:12:58+00:00,2025-05-26 17:12:58+00:00,Sarap ng peach mango pie! Fast delivery po. (order 9165),4,5
+p8br,c0c408a9-4e1b-9f35-879f-e8898e1aa3d3,2025-05-06 16:39:21+00:00,2025-05-06 16:39:21+00:00,"Late delivery, waited 81 minutes for my burger. (order 1699)",1,4
+q7ru,900dfb69-d722-9d15-b0a7-1ef7e5f0a195,2025-05-18 03:08:23+00:00,2025-05-18 03:08:23+00:00,"Great service, fries tasted fresh and hot. (order 9252)",4,5
+q5zo,0e8e0b46-43cd-659d-9894-2117db28c286,2025-05-04 09:02:20+00:00,2025-05-04 09:02:20+00:00,"Packaging leaked, gravy spilled everywhere. (order 5065)",2,5
+q5zo,add056e5-c48e-8fac-36fc-31232f6d5664,2025-05-04 07:06:17+00:00,2025-05-04 07:06:17+00:00,Sarap ng spaghetti! Fast delivery po. (order 8151),4,5
+p8br,2dcc4f05-fd8a-afc6-25f1-3647e92caccb,2025-05-25 20:06:12+00:00,2025-05-25 20:06:12+00:00,Sarap ng palabok! Fast delivery po. (order 6815),5,5

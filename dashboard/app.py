@@ -20,6 +20,9 @@ from config import (BRANCH_PRIORITIES_CSV, BRANCH_SUMMARY_CSV, CV_RESULTS_CSV,  
                     NOTABLE_LIFT, OUTPUT_DIR, PREDICTIONS_CSV, TERMS_BRANCH_CSV,
                     TERMS_CHAIN_CSV, THEMES_BRANCH_CSV)
 
+from pipeline import run_upload  # noqa: E402
+from complaints import theme_rates  # noqa: E402
+
 SENTIMENTS = ["Negative", "Neutral", "Positive"]
 # Which column drives the overview charts: the star-rating label ("sentiment")
 # or the model's reading of the text ("predicted").
@@ -60,6 +63,9 @@ def load(stamp):
 
     read = lambda p: pd.read_csv(p, encoding="utf-8-sig")
     reviews = read(PREDICTIONS_CSV)
+    if "upload_id" not in reviews.columns:      # data from before any upload
+        reviews["upload_id"], reviews["uploaded_at"] = 0, "first load"
+
     # Stored in UTC; branch managers think in Philippine time.
     reviews["review_date"] = (pd.to_datetime(reviews["review_date"], utc=True)
                               .dt.tz_convert("Asia/Manila").dt.tz_localize(None))
@@ -88,6 +94,95 @@ def style_fig(fig, height):
 def bar_height(n_rows):
     return max(260, 26 * n_rows + 80)
 
+# ------------------------------------------------------------------ export helpers
+# Every st.dataframe table gets a CSV download button, and every chart/table is
+# remembered so the sidebar can build one Excel file and one full HTML report.
+import io
+import re
+from datetime import datetime
+
+if not hasattr(st, "_rl_originals"):          # keep the real functions (patch only once)
+    st._rl_originals = (st.subheader, st.plotly_chart, st.dataframe)
+_st_subheader, _st_plotly_chart, _st_dataframe = st._rl_originals
+_page = {"heading": "", "items": [], "n": 0}  # fresh on every rerun
+
+
+def _export_frame(data, kwargs):
+    """Table as the manager sees it: display column names, hidden columns removed."""
+    df = getattr(data, "data", data).copy()          # a styled table keeps its data in .data
+    cfg = kwargs.get("column_config") or {}
+    if kwargs.get("column_order"):
+        df = df[[c for c in kwargs["column_order"] if c in df.columns]]
+    names = {}
+    for col, conf in cfg.items():
+        label = conf if isinstance(conf, str) else (conf or {}).get("label")
+        if label and col in df.columns:
+            names[col] = label
+    for col in df.columns:                           # list cells (Tags) -> "Short review, Rider issue"
+        if df[col].map(lambda v: isinstance(v, list)).any():
+            df[col] = df[col].map(lambda v: ", ".join(v) if isinstance(v, list) else v)
+    return df.rename(columns=names)
+
+
+def _subheader(text, *args, **kwargs):
+    _page["heading"] = str(text)
+    return _st_subheader(text, *args, **kwargs)
+
+
+def _plotly_chart(fig, *args, **kwargs):
+    _page["items"].append(("chart", _page["heading"], fig))
+    return _st_plotly_chart(fig, *args, **kwargs)
+
+
+def _dataframe(data, *args, **kwargs):
+    result = _st_dataframe(data, *args, **kwargs)
+    df = _export_frame(data, kwargs)
+    _page["n"] += 1
+    heading = _page["heading"] or f"Table {_page['n']}"
+    _page["items"].append(("table", heading, df))
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", heading).strip("_")[:40]
+    st.download_button("Download this table (CSV)", df.to_csv(index=False).encode("utf-8-sig"),
+                       file_name=f"ReviewLens_{slug}.csv", mime="text/csv",
+                       key=f"dl_csv_{_page['n']}")
+    return result
+
+
+st.subheader, st.plotly_chart, st.dataframe = _subheader, _plotly_chart, _dataframe
+
+
+def build_excel():
+    buf = io.BytesIO()
+    tables = [(h, df) for kind, h, df in _page["items"] if kind == "table"]
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        for i, (heading, df) in enumerate(tables, 1):
+            df.to_excel(xw, sheet_name=f"{i}-{re.sub(r'[^A-Za-z0-9 ]', '', heading)[:25]}",
+                        index=False)
+    return buf.getvalue()
+
+
+def build_html(subtitle, kpis):
+    parts, first_chart = [], True
+    for kind, heading, obj in _page["items"]:
+        parts.append(f"<h2>{heading}</h2>")
+        if kind == "chart":
+            parts.append(obj.to_html(full_html=False, include_plotlyjs=first_chart))
+            first_chart = False
+        else:
+            note = (f"<p class='note'>Showing the first 100 of {len(obj):,} rows. "
+                    "The Excel file has everything.</p>") if len(obj) > 100 else ""
+            parts.append(note + obj.head(100).to_html(index=False, border=0, na_rep="",
+                                                      float_format=lambda x: f"{x:,.2f}"))
+    css = ("body{font-family:Segoe UI,Arial,sans-serif;margin:32px auto;max-width:1100px;color:#222}"
+           "h1{margin-bottom:0}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:4px}"
+           ".sub{color:#777;margin-top:4px}.kpi{display:flex;gap:32px;margin:20px 0}"
+           ".kpi div{font-size:13px;color:#777}.kpi b{display:block;font-size:26px;color:#222}"
+           "table{border-collapse:collapse;font-size:13px}th,td{padding:4px 10px;text-align:left;"
+           "border-bottom:1px solid #eee}th{background:#f5f5f5}.note{color:#777;font-size:13px}")
+    cards = "".join(f"<div>{label}<b>{value}</b></div>" for label, value in kpis)
+    return (f"<!doctype html><html><head><meta charset='utf-8'><title>ReviewLens report</title>"
+            f"<style>{css}</style></head><body><h1>ReviewLens report</h1>"
+            f"<p class='sub'>{subtitle}</p><div class='kpi'>{cards}</div>{''.join(parts)}"
+            "</body></html>")
 
 data, missing = load(files_stamp())
 if data is None:
@@ -107,6 +202,30 @@ with st.sidebar:
     date_range = st.date_input("Date range", (d_min, d_max), min_value=d_min,
                                max_value=d_max, format="MM/DD/YYYY")
     sel_sent = st.multiselect("Sentiment", SENTIMENTS, default=SENTIMENTS)
+    st.divider()
+    st.subheader("Add new reviews")
+    st.caption("Upload Foodpanda review CSV file(s). New reviews are added and old "
+               "ones are kept. Reviews already in the dashboard are skipped.")
+    up_key = f"upload_{st.session_state.get('up_n', 0)}"
+    new_files = st.file_uploader("Choose CSV file(s)", type="csv",
+                                 accept_multiple_files=True, key=up_key)
+    if new_files and st.button("Add to dashboard", type="primary"):
+        msgs = []
+        for f in new_files:
+            try:
+                rep = run_upload(pd.read_csv(f, low_memory=False), f.name)
+                skipped = rep["rows_in"] - rep["rows_added"]
+                msgs.append(("success", f"{f.name}: added {rep['rows_added']:,} new reviews "
+                                        f"({skipped:,} skipped: already in dashboard, "
+                                        "repeated, or out of scope)."))
+            except Exception as err:
+                msgs.append(("error", f"{f.name}: {err}"))
+        st.session_state["upload_msgs"] = msgs
+        st.session_state["up_n"] = st.session_state.get("up_n", 0) + 1
+        st.cache_data.clear()
+        st.rerun()
+    for kind, text in st.session_state.pop("upload_msgs", []):
+        getattr(st, kind)(text)
 
 branches_in_view = sel_branches or all_branches
 start, end = (date_range if isinstance(date_range, tuple) and len(date_range) == 2
@@ -122,8 +241,7 @@ st.caption(f"Jollibee Foodpanda reviews · {start:%b %d, %Y} – {end:%b %d, %Y}
            f"{'all branches' if not sel_branches else f'{len(sel_branches)} branch(es)'}")
 
 tabs = st.tabs(["Sentiment Overview", "Complaint Summary", "Branch Comparison",
-                "Review Table", "Evaluation"])
-
+                "Review Table", "Evaluation", "Compare"])
 # ------------------------------------------------------------------ 1. overview
 with tabs[0]:
     if view.empty:
@@ -205,7 +323,7 @@ with tabs[0]:
 # ------------------------------------------------------------------ 2. complaints
 with tabs[1]:
     n_complaints = int(data["priorities"]["n_complaints"].sum())
-    st.caption(f"Based on all {n_complaints:,} negative reviews from Feb 2024 to Apr 2025. "
+    st.caption(f"Based on all {n_complaints:,} negative reviews from {d_min:%b %Y} to {d_max:%b %Y}. "
                "The date and sentiment filters don't apply on this page; the branch filter does.")
 
     st.subheader("What customers complain about most")
@@ -345,6 +463,7 @@ with tabs[2]:
 
 # ------------------------------------------------------------------ 4. reviews
 with tabs[3]:
+    st.subheader("All reviews")
     query = st.text_input("Search reviews", placeholder="e.g. gravy, malamig, late")
     table = view
     if query:
@@ -470,3 +589,122 @@ with tabs[4]:
                f"on {short.sum()} short reviews vs {(y[~short] == p[~short]).mean():.0%} on "
                f"{(~short).sum()} longer ones. Dropping them would remove mostly Positive reviews "
                "and skew the class balance.")
+    
+# ------------------------------------------------------------------ 6. compare
+with tabs[5]:
+    st.subheader("Compare two periods")
+    st.caption("See what changed: for example before and after you added new reviews. "
+               "The branch filter applies; the date and sentiment filters do not. "
+               "\"pts\" means percentage points: 49% to 45% is -4 pts.")
+    pool = reviews[reviews["Branch"].isin(branches_in_view)]
+    modes = ["New upload vs. everything before it", "Two date ranges"]
+    mode = st.radio("Compare", modes, horizontal=True, label_visibility="collapsed")
+    before = after = None
+    if mode == modes[0]:
+        uploads = sorted(int(u) for u in reviews["upload_id"].unique() if u > 0)
+        if not uploads:
+            st.info("No uploads yet. Add a CSV in the sidebar, then come back here.")
+        else:
+            def upload_label(u):
+                when = reviews.loc[reviews["upload_id"] == u, "uploaded_at"].iloc[0]
+                n = int((reviews["upload_id"] == u).sum())
+                return f"Upload {u} · {n:,} reviews · added {when}"
+            pick_up = st.selectbox("Which upload?", uploads[::-1], format_func=upload_label)
+            before = pool[pool["upload_id"] < pick_up]
+            after = pool[pool["upload_id"] == pick_up]
+            names = ("before this upload", "this upload")
+    else:
+        mid = d_min + (d_max - d_min) / 2
+        ca, cb = st.columns(2)
+        ra = ca.date_input("Earlier period", (d_min, mid), min_value=d_min, max_value=d_max,
+                           format="MM/DD/YYYY", key="cmp_a")
+        rb = cb.date_input("Later period", (mid, d_max), min_value=d_min, max_value=d_max,
+                           format="MM/DD/YYYY", key="cmp_b")
+        if len(ra) == 2 and len(rb) == 2:
+            day = pool["review_date"].dt.date
+            before = pool[day.between(*ra)]
+            after = pool[day.between(*rb)]
+            names = ("earlier period", "later period")
+
+    if before is not None:
+        if before.empty or after.empty:
+            st.warning("One of the two periods has no reviews. Pick other dates or another upload.")
+        else:
+            neg_b, neg_a = (before["sentiment"] == "Negative").mean(), (after["sentiment"] == "Negative").mean()
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Negative reviews", f"{neg_a:.1%}",
+                      f"{(neg_a - neg_b) * 100:+.1f} pts vs {names[0]}", delta_color="inverse")
+            k2.metric("Average rating", f"{after['rating'].mean():.2f} ★",
+                      f"{after['rating'].mean() - before['rating'].mean():+.2f} vs {names[0]}")
+            k3.metric("Reviews in " + names[1], f"{len(after):,}",
+                      f"{len(before):,} in {names[0]}", delta_color="off", delta_arrow="off")
+
+            st.subheader("Which branches got better or worse?")
+            st.caption("Share of negative reviews per branch. Branches with fewer than 10 reviews "
+                       "in either period are left out of the change, because the number is not reliable.")
+            agg = lambda d: d.groupby("Branch").agg(n=("sentiment", "size"),
+                                                    neg=("sentiment", lambda v: (v == "Negative").mean()))
+            cmp = agg(before).join(agg(after), how="outer", lsuffix="_b", rsuffix="_a").reset_index()
+            ok = (cmp["n_b"] >= 10) & (cmp["n_a"] >= 10)
+            cmp["change"] = np.where(ok, (cmp["neg_a"] - cmp["neg_b"]) * 100, np.nan)
+            cmp["neg_b"] *= 100
+            cmp["neg_a"] *= 100
+            cmp = cmp.sort_values("change", ascending=False, na_position="last")
+            shown = cmp.dropna(subset=["change"])
+            if not shown.empty:
+                shown = shown.assign(Result=np.where(shown["change"] > 0, "More negative", "Less negative"))
+                fig = px.bar(shown.sort_values("change"), x="change", y="Branch", orientation="h",
+                             color="Result", labels={"change": "Change in negative share (pts)", "Branch": ""},
+                             color_discrete_map={"More negative": SENT_COLORS["Negative"],
+                                                 "Less negative": SENT_COLORS["Positive"]})
+                st.plotly_chart(style_fig(fig, bar_height(len(shown))))
+            st.dataframe(
+                cmp[["Branch", "n_b", "neg_b", "n_a", "neg_a", "change"]], hide_index=True,
+                column_config={
+                    "n_b": st.column_config.NumberColumn(f"Reviews ({names[0]})"),
+                    "neg_b": st.column_config.NumberColumn(f"Negative ({names[0]})", format="%.0f%%"),
+                    "n_a": st.column_config.NumberColumn(f"Reviews ({names[1]})"),
+                    "neg_a": st.column_config.NumberColumn(f"Negative ({names[1]})", format="%.0f%%"),
+                    "change": st.column_config.NumberColumn("Change (pts)", format="%+.1f"),
+                })
+
+            st.subheader("What are customers complaining about now?")
+            rb_, nb_ = theme_rates(before)
+            ra_, na_ = theme_rates(after)
+            st.caption(f"Share of complaints that mention each issue "
+                       f"({nb_:,} complaints {names[0]}, {na_:,} complaints {names[1]}). "
+                       "Complaints = negative reviews that are not the rider's fault.")
+            themes_cmp = pd.DataFrame({"Issue": rb_.index, "b": rb_.values * 100, "a": ra_.values * 100})
+            themes_cmp["change"] = themes_cmp["a"] - themes_cmp["b"]
+            st.dataframe(
+                themes_cmp.sort_values("change", ascending=False), hide_index=True,
+                column_config={
+                    "b": st.column_config.NumberColumn(f"% ({names[0]})", format="%.0f%%"),
+                    "a": st.column_config.NumberColumn(f"% ({names[1]})", format="%.0f%%"),
+                    "change": st.column_config.NumberColumn("Change (pts)", format="%+.1f"),
+                })
+
+# ------------------------------------------------------------------ export (sidebar)
+with st.sidebar:
+    st.divider()
+    _st_subheader("Export")
+    st.caption("Builds an Excel file with every table, and one report page with every "
+               "chart and table, using the filters you have now.")
+    if st.button("Prepare report files"):
+        scope = "all branches" if not sel_branches else ", ".join(sel_branches)
+        stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+        kpis = ([("Reviews", f"{len(view):,}"),
+                 ("Negative reviews", f"{(view[SENTIMENT_COL] == 'Negative').mean():.1%}"),
+                 ("Average rating", f"{view['rating'].mean():.2f} ★")] if not view.empty else [])
+        st.session_state["report"] = {
+            "stamp": stamp, "excel": build_excel(),
+            "html": build_html(f"{scope} · {start:%b %d, %Y} – {end:%b %d, %Y} · made {stamp}", kpis)}
+    if "report" in st.session_state:
+        rep = st.session_state["report"]
+        st.caption(f"Ready ({rep['stamp']}). Press the button again after changing filters.")
+        st.download_button("Download Excel (all tables)", rep["excel"],
+                           file_name=f"ReviewLens_tables_{rep['stamp']}.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        st.download_button("Download full report (HTML)", rep["html"].encode("utf-8"),
+                           file_name=f"ReviewLens_report_{rep['stamp']}.html", mime="text/html")
+            

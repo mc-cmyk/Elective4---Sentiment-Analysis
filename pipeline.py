@@ -11,6 +11,7 @@ from datetime import datetime
 import joblib
 import pandas as pd
 
+from complaints import rebuild_all
 from config import OUTPUT_DIR, PREDICTIONS_CSV, PROJECT_DIR
 from text_utils import BISAYA_MARKERS, clean_text, normalize, to_sentiment
 
@@ -133,9 +134,18 @@ def run_upload(raw, source_name="upload"):
         report["upload_id"] = None
         return report
     report["upload_id"] = add_to_master(new_rows, master, source_name, report)
+    rebuild_summaries()                    # complaint + branch files follow the new data
     return report
 
 
+def rebuild_summaries():
+    """Rebuild complaint themes, terms, priorities and branch summary from ALL reviews."""
+    rebuild_all(load_master())
+
+
 if __name__ == "__main__":
-    for path in sys.argv[1:]:
+    if "--rebuild" in sys.argv:            # python pipeline.py --rebuild
+        rebuild_summaries()
+        print("Rebuilt complaint and branch files from all reviews.")
+    for path in [a for a in sys.argv[1:] if not a.startswith("--")]:
         print(path, run_upload(pd.read_csv(path, low_memory=False), path))
