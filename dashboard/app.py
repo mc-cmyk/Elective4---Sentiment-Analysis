@@ -312,7 +312,54 @@ with tabs[0]:
                 ax.axis("off")
                 st.pyplot(fig)
                 plt.close(fig)
+                 
+        st.subheader("Monthly reviews by sentiment")
+        st.caption(
+            "Number of reviews each month, using the branch, date, and sentiment "
+            "filters selected in the sidebar. Sentiment is based on star ratings."
+        )
 
+        sentiment_order = sel_sent or SENTIMENTS
+
+        monthly = (
+            view.groupby(["month", SENTIMENT_COL])
+            .size()
+            .unstack(fill_value=0)
+            .reindex(columns=sentiment_order, fill_value=0)
+        )
+
+        # Include months with no matching reviews so the timeline stays continuous.
+        months = pd.date_range(monthly.index.min(), monthly.index.max(), freq="MS")
+        monthly = monthly.reindex(months, fill_value=0)
+
+        monthly_long = (
+            monthly.rename_axis("Month")
+            .reset_index()
+            .melt(
+                id_vars="Month",
+                var_name="Sentiment",
+                value_name="Reviews",
+            )
+        )
+
+        fig = px.line(
+            monthly_long,
+            x="Month",
+            y="Reviews",
+            color="Sentiment",
+            markers=True,
+            color_discrete_map={
+                sentiment: SENT_COLORS[sentiment]
+                for sentiment in sentiment_order
+            },
+            category_orders={"Sentiment": sentiment_order},
+            labels={"Month": "", "Reviews": "Number of reviews"},
+        )
+        fig.update_xaxes(tickformat="%b %Y")
+        fig.update_yaxes(rangemode="tozero")
+        st.plotly_chart(style_fig(fig, 380), key="monthly_sentiment_chart")
+
+        
         st.subheader("Sentiment by branch")
         st.caption("Branches sorted by share of negative reviews, highest at the top.")
         by_branch = (view.groupby(["Branch", SENTIMENT_COL]).size()

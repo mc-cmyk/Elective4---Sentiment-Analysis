@@ -8,3 +8,4 @@ kagglehub>=0.3
 streamlit
 plotly
 openpyxl
+wordcloud
