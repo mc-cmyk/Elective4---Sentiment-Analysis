@@ -226,6 +226,7 @@ with st.sidebar:
         st.rerun()
     for kind, text in st.session_state.pop("upload_msgs", []):
         getattr(st, kind)(text)
+    show_dev = st.checkbox("Show developer tab (model check)", value=False)
 
 branches_in_view = sel_branches or all_branches
 start, end = (date_range if isinstance(date_range, tuple) and len(date_range) == 2
@@ -240,8 +241,17 @@ st.title("ReviewLens")
 st.caption(f"Jollibee Foodpanda reviews · {start:%b %d, %Y} – {end:%b %d, %Y} · "
            f"{'all branches' if not sel_branches else f'{len(sel_branches)} branch(es)'}")
 
-tabs = st.tabs(["Sentiment Overview", "Complaint Summary", "Branch Comparison",
-                "Review Table", "Evaluation", "Compare"])
+with st.expander("How to read this dashboard"):
+    st.markdown(
+        "- **Negative / Neutral / Positive** come from the customer's stars: 1-2 = negative, 3 = neutral, 4-5 = positive.\n"
+        "- **Complaint** = a negative review that is about the branch, not the delivery rider, at a branch with at least 30 reviews.\n"
+        "- **Vs. average branch** (for example 2.0×) = how much more often an issue shows up here than at the average Jollibee branch. "
+        f"Above {NOTABLE_LIFT}× is worth a look.\n"
+        "- **pts** = percentage points. Going from 49% to 45% is -4 pts.\n"
+        "- **Before vs after** compares two periods, for example before and after you add new reviews.")
+
+tabs = st.tabs(["Overview", "Complaints", "Branches", "All reviews", "Before vs after"]
+               + (["Model check (developers)"] if show_dev else []))
 # ------------------------------------------------------------------ 1. overview
 with tabs[0]:
     if view.empty:
@@ -251,7 +261,8 @@ with tabs[0]:
         top = neg["Branch"].value_counts()
         k1, k2, k3 = st.columns(3)
         k1.metric("Total reviews", f"{len(view):,}")
-        k2.metric("Negative reviews", f"{len(neg) / len(view):.1%}")
+        k2.metric("Share of negative reviews", f"{len(neg) / len(view):.1%}",
+                  help="Negative = 1 or 2 stars.")
         k3.metric("Most complained-about branch",
                   top.index[0] if len(top) else "—",
                   f"{top.iloc[0]} negative reviews" if len(top) else None,
@@ -336,7 +347,7 @@ with tabs[1]:
     st.plotly_chart(style_fig(fig, bar_height(20)))
 
     st.subheader("Each branch's top issue")
-    st.caption(f"\"Times the chain average\" compares how often an issue comes up at this branch "
+    st.caption(f"\"Vs. average branch\" compares how often an issue comes up at this branch "
                f"with all branches combined. Above {NOTABLE_LIFT}× is worth a look.")
     pri = data["priorities"]
     pri = pri[pri["Branch"].isin(branches_in_view)].copy()
@@ -350,11 +361,12 @@ with tabs[1]:
         column_config={
             "n_complaints": st.column_config.NumberColumn("Complaints"),
             "top_issue_1": "Top issue",
-            "top_issue_1_lift": st.column_config.NumberColumn("Times the chain average", format="%.1f×"),
-            "top_issue_1_rate": st.column_config.NumberColumn("% of branch complaints", format="%.0f%%"),
+            "top_issue_1_lift": st.column_config.NumberColumn("Vs. average branch", format="%.1f×",
+                                                              help="2.0× = this issue shows up twice as often here as at the average branch."),
+            "top_issue_1_rate": st.column_config.NumberColumn("Share of this branch's complaints", format="%.0f%%"),
             "top_issue_2": "Second issue",
-            "top_issue_2_lift": st.column_config.NumberColumn("Second issue vs chain", format="%.1f×"),
-            "share_of_chain_complaints": st.column_config.NumberColumn("Share of all complaints",
+            "top_issue_2_lift": st.column_config.NumberColumn("Second issue vs. average branch", format="%.1f×"),
+            "share_of_chain_complaints": st.column_config.NumberColumn("Share of all branches' complaints",
                                                                        format="%.1f%%"),
         })
 
@@ -373,8 +385,9 @@ with tabs[1]:
             column_config={
                 "theme_label": "Issue",
                 "n_hits": st.column_config.NumberColumn("Complaints"),
-                "rate": st.column_config.NumberColumn("% of branch complaints", format="%.0f%%"),
-                "lift": st.column_config.NumberColumn("Times the chain average", format="%.1f×"),
+                "rate": st.column_config.NumberColumn("Share of this branch's complaints", format="%.0f%%"),
+                "lift": st.column_config.NumberColumn("Vs. average branch", format="%.1f×",
+                                                    help="2.0× = twice as often as at the average branch."),
             })
     else:
         st.info("None of the selected branches have complaint records.")
@@ -401,7 +414,7 @@ with tabs[1]:
 with tabs[2]:
     st.subheader("Complaint issues by branch")
     st.caption("Each cell: share of that branch's complaints mentioning the issue. "
-               f"Orange cells come up more than {NOTABLE_LIFT}× as often as the chain average "
+               f"Orange cells come up more than {NOTABLE_LIFT}× as often as at the average branch "
                "(with at least 3 complaints). Same scope as the Complaint Summary page.")
     th = data["themes"][data["themes"]["Branch"].isin(branches_in_view)]
     if th.empty:
@@ -418,7 +431,7 @@ with tabs[2]:
         custom = np.dstack([lift.values, hits.values,
                             np.repeat(n_c.values[:, None], len(theme_order), axis=1)])
         hover = ("<b>%{y}</b> · %{x}<br>%{z:.0f}% of complaints (%{customdata[1]:.0f} of "
-                 "%{customdata[2]:.0f})<br>%{customdata[0]:.1f}× the chain average<extra></extra>")
+                 "%{customdata[2]:.0f})<br>%{customdata[0]:.1f}× the average branch<extra></extra>")
         to_scale = lambda ramp: [[i / (len(ramp) - 1), c] for i, c in enumerate(ramp)]
         zmax = float(np.nanmax(rate.values))
         is_notable = notable.astype(bool).values
@@ -443,7 +456,7 @@ with tabs[2]:
     st.subheader("Negative reviews by branch")
     bs = data["branches"][data["branches"]["Branch"].isin(branches_in_view)].copy()
     chain_neg = data["branches"]["n_negative"].sum() / data["branches"]["n_reviews"].sum()
-    st.caption(f"All reviews, not just the test sample. The line marks the chain average "
+    st.caption(f"All reviews. The line marks the average of all branches "
                f"({chain_neg:.0%}). Branches with fewer than 30 reviews are greyed out.")
     bs = bs.sort_values("pct_negative")
     bs["label"] = np.where(bs["usable"], "Enough reviews", "Fewer than 30 reviews")
@@ -456,7 +469,7 @@ with tabs[2]:
     fig.update_yaxes(categoryorder="array", categoryarray=bs["Branch"].tolist())
     fig.update_xaxes(tickformat=".0%", range=[0, 1])
     fig.add_vline(x=chain_neg, line_color=MUTED, line_width=1.5,
-                  annotation_text=f"Chain average {chain_neg:.0%}", annotation_position="bottom right",
+                  annotation_text=f"All-branch average {chain_neg:.0%}", annotation_position="bottom right",
                   annotation_font_color=MUTED)
     fig.update_layout(showlegend=not bs["usable"].all())
     st.plotly_chart(style_fig(fig, bar_height(len(bs))))
@@ -489,17 +502,140 @@ with tabs[3]:
                 "Date": st.column_config.DatetimeColumn("Date", format="MMM D, YYYY h:mm A"),
                 "Rating": st.column_config.NumberColumn("Rating", format="%d ★"),
                 "Sentiment": st.column_config.TextColumn(
-                    "Sentiment", help="From the customer's star rating"),
+                    "From stars", help="Negative = 1-2 stars, Neutral = 3, Positive = 4-5"),
                 "Predicted": st.column_config.TextColumn(
-                    "Predicted", help="What ReviewLens read from the review text"),
+                    "From the text", help="What ReviewLens understood from the words of the review"),
                 "Review": st.column_config.TextColumn("Review text"),
                 "Tags": st.column_config.ListColumn(
                     "Tags", help="Short review: under 3 words. Rider issue: complaint is "
                                  "about the delivery rider, not the branch."),
             })
 
-# ------------------------------------------------------------------ 5. evaluation
+# ------------------------------------------------------------------ 6. compare
 with tabs[4]:
+    st.subheader("Compare two periods")
+    st.caption("See what changed: for example before and after you added new reviews. "
+               "The branch filter applies; the date and sentiment filters do not. "
+               "\"pts\" means percentage points: 49% to 45% is -4 pts.")
+    pool = reviews[reviews["Branch"].isin(branches_in_view)]
+    modes = ["New upload vs. everything before it", "Two date ranges"]
+    mode = st.radio("Compare", modes, horizontal=True, label_visibility="collapsed")
+    before = after = None
+    if mode == modes[0]:
+        uploads = sorted(int(u) for u in reviews["upload_id"].unique() if u > 0)
+        if not uploads:
+            st.info("No uploads yet. Add a CSV in the sidebar, then come back here.")
+        else:
+            def upload_label(u):
+                when = reviews.loc[reviews["upload_id"] == u, "uploaded_at"].iloc[0]
+                n = int((reviews["upload_id"] == u).sum())
+                return f"Upload {u} · {n:,} reviews · added {when}"
+            pick_up = st.selectbox("Which upload?", uploads[::-1], format_func=upload_label)
+            before = pool[pool["upload_id"] < pick_up]
+            after = pool[pool["upload_id"] == pick_up]
+            names = ("before this upload", "this upload")
+    else:
+        mid = d_min + (d_max - d_min) / 2
+        ca, cb = st.columns(2)
+        ra = ca.date_input("Earlier period", (d_min, mid), min_value=d_min, max_value=d_max,
+                           format="MM/DD/YYYY", key="cmp_a")
+        rb = cb.date_input("Later period", (mid, d_max), min_value=d_min, max_value=d_max,
+                           format="MM/DD/YYYY", key="cmp_b")
+        if len(ra) == 2 and len(rb) == 2:
+            day = pool["review_date"].dt.date
+            before = pool[day.between(*ra)]
+            after = pool[day.between(*rb)]
+            names = ("earlier period", "later period")
+
+    if before is not None:
+        if before.empty or after.empty:
+            st.warning("One of the two periods has no reviews. Pick other dates or another upload.")
+        else:
+            neg_b, neg_a = (before["sentiment"] == "Negative").mean(), (after["sentiment"] == "Negative").mean()
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Share of negative reviews", f"{neg_a:.1%}",
+                      f"{(neg_a - neg_b) * 100:+.1f} pts vs {names[0]}", delta_color="inverse")
+            k2.metric("Average rating", f"{after['rating'].mean():.2f} ★",
+                      f"{after['rating'].mean() - before['rating'].mean():+.2f} vs {names[0]}")
+            k3.metric("Reviews in " + names[1], f"{len(after):,}",
+                      f"{len(before):,} in {names[0]}", delta_color="off", delta_arrow="off")
+
+            st.subheader("Which branches got better or worse?")
+            st.caption("Share of negative reviews per branch. Branches with fewer than 10 reviews "
+                       "in either period are left out of the change, because the number is not reliable.")
+            agg = lambda d: d.groupby("Branch").agg(n=("sentiment", "size"),
+                                                    neg=("sentiment", lambda v: (v == "Negative").mean()))
+            cmp = agg(before).join(agg(after), how="outer", lsuffix="_b", rsuffix="_a").reset_index()
+            ok = (cmp["n_b"] >= 10) & (cmp["n_a"] >= 10)
+            cmp["change"] = np.where(ok, (cmp["neg_a"] - cmp["neg_b"]) * 100, np.nan)
+            cmp["neg_b"] *= 100
+            cmp["neg_a"] *= 100
+            cmp = cmp.sort_values("change", ascending=False, na_position="last")
+            shown = cmp.dropna(subset=["change"])
+            if not shown.empty:
+                shown = shown.assign(Result=np.where(shown["change"] > 0, "More negative", "Less negative"))
+                fig = px.bar(shown.sort_values("change"), x="change", y="Branch", orientation="h",
+                             color="Result", labels={"change": "Change in negative share (pts)", "Branch": ""},
+                             color_discrete_map={"More negative": SENT_COLORS["Negative"],
+                                                 "Less negative": SENT_COLORS["Positive"]})
+                st.plotly_chart(style_fig(fig, bar_height(len(shown))))
+            st.dataframe(
+                cmp[["Branch", "n_b", "neg_b", "n_a", "neg_a", "change"]], hide_index=True,
+                column_config={
+                    "n_b": st.column_config.NumberColumn(f"Reviews ({names[0]})"),
+                    "neg_b": st.column_config.NumberColumn(f"Negative ({names[0]})", format="%.0f%%"),
+                    "n_a": st.column_config.NumberColumn(f"Reviews ({names[1]})"),
+                    "neg_a": st.column_config.NumberColumn(f"Negative ({names[1]})", format="%.0f%%"),
+                    "change": st.column_config.NumberColumn("Change (pts)", format="%+.1f"),
+                })
+
+            st.subheader("What are customers complaining about now?")
+            rb_, nb_ = theme_rates(before)
+            ra_, na_ = theme_rates(after)
+            st.caption(f"Share of complaints that mention each issue "
+                       f"({nb_:,} complaints {names[0]}, {na_:,} complaints {names[1]}). "
+                       "Complaints = negative reviews that are not the rider's fault.")
+            themes_cmp = pd.DataFrame({"Issue": rb_.index, "b": rb_.values * 100, "a": ra_.values * 100})
+            themes_cmp["change"] = themes_cmp["a"] - themes_cmp["b"]
+            st.dataframe(
+                themes_cmp.sort_values("change", ascending=False), hide_index=True,
+                column_config={
+                    "b": st.column_config.NumberColumn(f"% ({names[0]})", format="%.0f%%"),
+                    "a": st.column_config.NumberColumn(f"% ({names[1]})", format="%.0f%%"),
+                    "change": st.column_config.NumberColumn("Change (pts)", format="%+.1f"),
+                })
+
+# ------------------------------------------------------------------ export (sidebar)
+with st.sidebar:
+    st.divider()
+    _st_subheader("Export")
+    st.caption("Builds an Excel file with every table, and one report page with every "
+               "chart and table, using the filters you have now.")
+    if st.button("Prepare report files"):
+        scope = "all branches" if not sel_branches else ", ".join(sel_branches)
+        stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+        kpis = ([("Reviews", f"{len(view):,}"),
+                 ("Share of negative reviews", f"{(view[SENTIMENT_COL] == 'Negative').mean():.1%}"),
+                 ("Average rating", f"{view['rating'].mean():.2f} ★")] if not view.empty else [])
+        st.session_state["report"] = {
+            "stamp": stamp, "excel": build_excel(),
+            "html": build_html(f"{scope} · {start:%b %d, %Y} – {end:%b %d, %Y} · made {stamp}", kpis)}
+    if "report" in st.session_state:
+        rep = st.session_state["report"]
+        st.caption(f"Ready ({rep['stamp']}). Press the button again after changing filters.")
+        st.download_button("Download Excel (all tables)", rep["excel"],
+                           file_name=f"ReviewLens_tables_{rep['stamp']}.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        st.download_button("Download full report (HTML)", rep["html"].encode("utf-8"),
+                           file_name=f"ReviewLens_report_{rep['stamp']}.html", mime="text/html")
+            
+
+# ------------------------------------------------------------------ developer tab (last on purpose,
+# so its tables are not in the manager's export)
+if not show_dev:
+    st.stop()
+# ------------------------------------------------------------------ 5. evaluation
+with tabs[5]:
     st.caption("Developer view: how the sentiment model was chosen and how well it does. "
                "Uses the full held-out test set; the sidebar filters don't apply here.")
     best = cv[cv["is_best"]].iloc[0]
@@ -590,121 +726,3 @@ with tabs[4]:
                f"{(~short).sum()} longer ones. Dropping them would remove mostly Positive reviews "
                "and skew the class balance.")
     
-# ------------------------------------------------------------------ 6. compare
-with tabs[5]:
-    st.subheader("Compare two periods")
-    st.caption("See what changed: for example before and after you added new reviews. "
-               "The branch filter applies; the date and sentiment filters do not. "
-               "\"pts\" means percentage points: 49% to 45% is -4 pts.")
-    pool = reviews[reviews["Branch"].isin(branches_in_view)]
-    modes = ["New upload vs. everything before it", "Two date ranges"]
-    mode = st.radio("Compare", modes, horizontal=True, label_visibility="collapsed")
-    before = after = None
-    if mode == modes[0]:
-        uploads = sorted(int(u) for u in reviews["upload_id"].unique() if u > 0)
-        if not uploads:
-            st.info("No uploads yet. Add a CSV in the sidebar, then come back here.")
-        else:
-            def upload_label(u):
-                when = reviews.loc[reviews["upload_id"] == u, "uploaded_at"].iloc[0]
-                n = int((reviews["upload_id"] == u).sum())
-                return f"Upload {u} · {n:,} reviews · added {when}"
-            pick_up = st.selectbox("Which upload?", uploads[::-1], format_func=upload_label)
-            before = pool[pool["upload_id"] < pick_up]
-            after = pool[pool["upload_id"] == pick_up]
-            names = ("before this upload", "this upload")
-    else:
-        mid = d_min + (d_max - d_min) / 2
-        ca, cb = st.columns(2)
-        ra = ca.date_input("Earlier period", (d_min, mid), min_value=d_min, max_value=d_max,
-                           format="MM/DD/YYYY", key="cmp_a")
-        rb = cb.date_input("Later period", (mid, d_max), min_value=d_min, max_value=d_max,
-                           format="MM/DD/YYYY", key="cmp_b")
-        if len(ra) == 2 and len(rb) == 2:
-            day = pool["review_date"].dt.date
-            before = pool[day.between(*ra)]
-            after = pool[day.between(*rb)]
-            names = ("earlier period", "later period")
-
-    if before is not None:
-        if before.empty or after.empty:
-            st.warning("One of the two periods has no reviews. Pick other dates or another upload.")
-        else:
-            neg_b, neg_a = (before["sentiment"] == "Negative").mean(), (after["sentiment"] == "Negative").mean()
-            k1, k2, k3 = st.columns(3)
-            k1.metric("Negative reviews", f"{neg_a:.1%}",
-                      f"{(neg_a - neg_b) * 100:+.1f} pts vs {names[0]}", delta_color="inverse")
-            k2.metric("Average rating", f"{after['rating'].mean():.2f} ★",
-                      f"{after['rating'].mean() - before['rating'].mean():+.2f} vs {names[0]}")
-            k3.metric("Reviews in " + names[1], f"{len(after):,}",
-                      f"{len(before):,} in {names[0]}", delta_color="off", delta_arrow="off")
-
-            st.subheader("Which branches got better or worse?")
-            st.caption("Share of negative reviews per branch. Branches with fewer than 10 reviews "
-                       "in either period are left out of the change, because the number is not reliable.")
-            agg = lambda d: d.groupby("Branch").agg(n=("sentiment", "size"),
-                                                    neg=("sentiment", lambda v: (v == "Negative").mean()))
-            cmp = agg(before).join(agg(after), how="outer", lsuffix="_b", rsuffix="_a").reset_index()
-            ok = (cmp["n_b"] >= 10) & (cmp["n_a"] >= 10)
-            cmp["change"] = np.where(ok, (cmp["neg_a"] - cmp["neg_b"]) * 100, np.nan)
-            cmp["neg_b"] *= 100
-            cmp["neg_a"] *= 100
-            cmp = cmp.sort_values("change", ascending=False, na_position="last")
-            shown = cmp.dropna(subset=["change"])
-            if not shown.empty:
-                shown = shown.assign(Result=np.where(shown["change"] > 0, "More negative", "Less negative"))
-                fig = px.bar(shown.sort_values("change"), x="change", y="Branch", orientation="h",
-                             color="Result", labels={"change": "Change in negative share (pts)", "Branch": ""},
-                             color_discrete_map={"More negative": SENT_COLORS["Negative"],
-                                                 "Less negative": SENT_COLORS["Positive"]})
-                st.plotly_chart(style_fig(fig, bar_height(len(shown))))
-            st.dataframe(
-                cmp[["Branch", "n_b", "neg_b", "n_a", "neg_a", "change"]], hide_index=True,
-                column_config={
-                    "n_b": st.column_config.NumberColumn(f"Reviews ({names[0]})"),
-                    "neg_b": st.column_config.NumberColumn(f"Negative ({names[0]})", format="%.0f%%"),
-                    "n_a": st.column_config.NumberColumn(f"Reviews ({names[1]})"),
-                    "neg_a": st.column_config.NumberColumn(f"Negative ({names[1]})", format="%.0f%%"),
-                    "change": st.column_config.NumberColumn("Change (pts)", format="%+.1f"),
-                })
-
-            st.subheader("What are customers complaining about now?")
-            rb_, nb_ = theme_rates(before)
-            ra_, na_ = theme_rates(after)
-            st.caption(f"Share of complaints that mention each issue "
-                       f"({nb_:,} complaints {names[0]}, {na_:,} complaints {names[1]}). "
-                       "Complaints = negative reviews that are not the rider's fault.")
-            themes_cmp = pd.DataFrame({"Issue": rb_.index, "b": rb_.values * 100, "a": ra_.values * 100})
-            themes_cmp["change"] = themes_cmp["a"] - themes_cmp["b"]
-            st.dataframe(
-                themes_cmp.sort_values("change", ascending=False), hide_index=True,
-                column_config={
-                    "b": st.column_config.NumberColumn(f"% ({names[0]})", format="%.0f%%"),
-                    "a": st.column_config.NumberColumn(f"% ({names[1]})", format="%.0f%%"),
-                    "change": st.column_config.NumberColumn("Change (pts)", format="%+.1f"),
-                })
-
-# ------------------------------------------------------------------ export (sidebar)
-with st.sidebar:
-    st.divider()
-    _st_subheader("Export")
-    st.caption("Builds an Excel file with every table, and one report page with every "
-               "chart and table, using the filters you have now.")
-    if st.button("Prepare report files"):
-        scope = "all branches" if not sel_branches else ", ".join(sel_branches)
-        stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
-        kpis = ([("Reviews", f"{len(view):,}"),
-                 ("Negative reviews", f"{(view[SENTIMENT_COL] == 'Negative').mean():.1%}"),
-                 ("Average rating", f"{view['rating'].mean():.2f} ★")] if not view.empty else [])
-        st.session_state["report"] = {
-            "stamp": stamp, "excel": build_excel(),
-            "html": build_html(f"{scope} · {start:%b %d, %Y} – {end:%b %d, %Y} · made {stamp}", kpis)}
-    if "report" in st.session_state:
-        rep = st.session_state["report"]
-        st.caption(f"Ready ({rep['stamp']}). Press the button again after changing filters.")
-        st.download_button("Download Excel (all tables)", rep["excel"],
-                           file_name=f"ReviewLens_tables_{rep['stamp']}.xlsx",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        st.download_button("Download full report (HTML)", rep["html"].encode("utf-8"),
-                           file_name=f"ReviewLens_report_{rep['stamp']}.html", mime="text/html")
-            
