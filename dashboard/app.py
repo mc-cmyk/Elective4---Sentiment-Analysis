@@ -207,9 +207,52 @@ with st.sidebar:
     st.caption("Upload Foodpanda review CSV file(s). New reviews are added and old "
                "ones are kept. Reviews already in the dashboard are skipped.")
     up_key = f"upload_{st.session_state.get('up_n', 0)}"
-    new_files = st.file_uploader("Choose CSV file(s)", type="csv",
-                                 accept_multiple_files=True, key=up_key)
-    if new_files and st.button("Add to dashboard", type="primary"):
+    new_files = st.file_uploader(
+        "Choose CSV file(s)",
+        type="csv",
+        accept_multiple_files=True,
+        key=up_key,
+    )
+
+    upload_data = []
+
+    if new_files:
+        for f in new_files:
+            try:
+                raw = pd.read_csv(f, low_memory=False)
+                upload_data.append((f.name, raw))
+
+                with st.expander(f"Preview {f.name} — {len(raw):,} rows"):
+                    st.caption(f"Columns: {', '.join(raw.columns)}")
+                    st.dataframe(raw.head(10), hide_index=True)
+
+            except Exception as err:
+                st.error(f"Could not read {f.name}: {err}")
+
+    if upload_data and st.button("Add to dashboard", type="primary"):
+        msgs = []
+
+        for file_name, raw in upload_data:
+            try:
+                rep = run_upload(raw, file_name)
+                skipped = rep["rows_in"] - rep["rows_added"]
+                msgs.append((
+                    "success",
+                    f"{file_name}: added {rep['rows_added']:,} new reviews "
+                    f"({skipped:,} skipped)."
+                ))
+            except Exception as err:
+                msgs.append(("error", f"{file_name}: {err}"))
+
+        st.session_state["upload_msgs"] = msgs
+        st.session_state["up_n"] = st.session_state.get("up_n", 0) + 1
+        st.cache_data.clear()
+        st.rerun()
+    if upload_data and st.button(
+        "Add to dashboard",
+        type="primary",
+        key="add_uploaded_reviews",
+    ):
         msgs = []
         for f in new_files:
             try:
