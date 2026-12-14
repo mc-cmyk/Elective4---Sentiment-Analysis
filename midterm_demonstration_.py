@@ -25,6 +25,8 @@ from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
+from text_utils import (BISAYA_MARKERS, NEGATIONS, STOPWORDS, _REPEAT_RE,
+                        clean_text, normalize, to_sentiment, tokenize)
 
 pd.set_option("display.width", 160)   # warnings are left ON so real problems stay visible
 
@@ -49,14 +51,7 @@ RIDER_BLAME_MAX_STAR = 2        # rider score <= 2 -> complaint blamed on the ri
 NGRAM_RANGES = [(1, 1), (2, 2), (3, 3), (1, 3)]
 NOTABLE_LIFT, MIN_THEME_HITS = 1.3, 3
 
-# Bisaya-only words (alphabetical): a review containing one is out of scope
-# (English/Tagalog/Taglish only). Words shared with Tagalog are left out.
-BISAYA_MARKERS = [
-    "bitaw", "bugnaw", "daghan", "didto", "dili", "diri", "dugay", "gamay",
-    "ganahan", "gyud", "imong", "jud", "kaau", "kaayo", "kaayong", "kaayu",
-    "karon", "kuwang", "lami", "lamia", "naa", "ngano", "nganong", "nimo",
-    "nindot", "pud", "unsa", "unya", "walay",
-]
+
 
 # Tagalog sentiment lexicon (Chen & Skiena 2014, Kaggle "Sentiment Lexicons for 81 Languages").
 LEXICON_DIR = PROJECT_DIR / "81_lang_lexicon" / "sentiment-lexicons"
@@ -100,13 +95,6 @@ print(f"  Duplicated uuid  : {reviews.duplicated('uuid').sum():,}")
 print(f"  Shared StoreId   : {restos.duplicated('StoreId', keep=False).sum():,} store rows")
 
 
-def to_sentiment(s):
-    """Target variable: 1-2 stars Negative, 3 Neutral, 4-5 Positive."""
-    if pd.isna(s):
-        return None
-    return "Negative" if s <= 2 else "Neutral" if s == 3 else "Positive"
-
-
 raw_share = stars.map(to_sentiment).value_counts(normalize=True).reindex(LABELS)
 print("\n  Sentiment share (all brands): " + ", ".join(f"{k} {v:.1%}" for k, v in raw_share.items()))
 print(f"  >> Always guessing '{raw_share.idxmax()}' gives {raw_share.max():.1%} accuracy,")
@@ -118,14 +106,6 @@ print("     so accuracy is misleading. We use macro-F1 (all three classes count 
 # PART 2 - PREPARE THE DATASET
 # #############################################################################
 part("Part 2 - Data preparation")
-
-
-def clean_text(s):
-    """Remove invisible Unicode characters and extra spaces (keeps case and emoji)."""
-    if pd.isna(s):
-        return ""
-    s = re.sub(r"[\u200b\u200c\u200d\u200e\u200f\u2060\ufeff\u00ad]", "", str(s))   # zero-width chars, BOM, soft hyphen
-    return re.sub(r"\s+", " ", s).strip()
 
 
 steps = {"All reviews": len(reviews)}
@@ -163,25 +143,6 @@ before_cleaning = df.copy()
 is_bisaya = df["text_clean"].str.contains(r"\b(?:" + "|".join(BISAYA_MARKERS) + r")\b", case=False)
 df = df[~is_bisaya].copy()
 steps["Bisaya reviews removed"] = len(df)
-
-# 6. Copy-paste spam: identical long texts (>= 4 words). Short repeats like "good" are real opinions.
-# (normalize() is defined in Part 3; it lowercases, removes URLs and squashes "soooo" -> "soo".)
-# Finds web links.  "http" + optional "s" + "://" then \S+ (everything up to the next space),
-#                   OR "www." then everything up to the next space.
-#   "see https://foo.com/x ok" -> finds "https://foo.com/x"
-_URL_RE = re.compile(r"https?://\S+|www\.\S+")
-
-# Finds a character repeated 3+ times in a row.  (.) grabs any one character,
-# \1 means "that same character again", {2,} means "2 or more more times".
-#   "soooo good" -> finds "oooo"
-_REPEAT_RE = re.compile(r"(.)\1{2,}")
-
-
-def normalize(text):
-    text = str(text).lower()
-    text = _URL_RE.sub(" ", text)              # replace links with a space
-    return _REPEAT_RE.sub(r"\1\1", text)       # keep only 2 copies: "soooo" -> "soo"
-
 
 df["text_key"] = df["text_clean"].map(normalize).str.strip()
 spam = (df["word_count"] >= SPAM_MIN_WORDS) & df.duplicated("text_key", keep="first")
@@ -257,52 +218,6 @@ else:
 # PART 3 - TEXT PREPROCESSING
 # #############################################################################
 part("Part 3 - Text preprocessing")
-
-# Negation words are NEVER removed: "not good", "hindi masarap" flip the meaning.
-NEGATIONS = frozenset({
-    # English
-    "arent", "cannot", "cant", "didnt", "doesnt", "dont", "isnt", "neither",
-    "never", "no", "nobody", "none", "nor", "not", "nothing", "nowhere",
-    "wasnt", "werent", "without", "wont",
-    # Tagalog (hnd / wla: common Taglish spellings of hindi / wala)
-    "di", "hindi", "hnd", "huwag", "wag", "wala", "walang", "wla",
-})
-TAGALOG_STOPWORDS = {
-    "akin", "ako", "amin", "ang", "ano", "at", "atin", "ay", "ba", "daw",
-    "din", "dito", "diyan", "doon", "dun", "e", "eh", "ikaw", "ito", "itong",
-    "iyan", "iyon", "jan", "ka", "kami", "kasi", "kay", "kayo", "kc", "kina",
-    "ko", "kung", "lahat", "lang", "lng", "mag", "may", "mga", "mo", "na",
-    "naman", "namin", "nang", "natin", "ng", "nga", "ngayon", "ni", "nila",
-    "nina", "ninyo", "niya", "nman", "nung", "nya", "nyo", "o", "opo", "pa",
-    "pag", "pala", "para", "pero", "po", "raw", "rin", "sa", "sakin", "sayo",
-    "si", "sila", "sina", "siya", "sya", "tapos", "tas", "tayo", "un", "ung",
-    "yan", "yang", "yon", "yong", "yun", "yung",
-}
-STOPWORDS = frozenset((set(ENGLISH_STOP_WORDS) | TAGALOG_STOPWORDS) - NEGATIONS)
-
-_APOS_RE = re.compile(r"['’`]")   # any apostrophe ' ’ ` -> removed, so "didn't" becomes "didnt"
-# Invisible emoji add-ons (skin-tone colours, joiners), removed so 👍🏽 and 👍 count as the same.
-# [ ... ] means "any ONE of these characters"; A-B inside it is a range.
-_EMOJI_MODIFIERS_RE = re.compile(r"[\U0001F3FB-\U0001F3FF\ufe0e\ufe0f\u200d]")
-# Unicode ranges where emoji live (smileys, hands, food, symbols ...).
-_EMOJI = (
-    r"\U0001F300-\U0001F5FF\U0001F600-\U0001F64F\U0001F680-\U0001F6FF"
-    r"\U0001F900-\U0001F9FF\U0001FA70-\U0001FAFF\u2600-\u27bf\u2b50\u2b55"
-)
-# One token = a word OR a single emoji.
-#   [a-z0-9ñ]+   one or more letters/digits in a row (+ means "one or more")  -> a word
-#   |            OR
-#   [{_EMOJI}]   exactly one emoji
-#   "not good 😡😡" -> ["not", "good", "😡", "😡"]
-_TOKEN_RE = re.compile(rf"[a-z0-9ñ]+|[{_EMOJI}]")
-
-
-def tokenize(text):
-    """Split into words and emoji, drop stopwords (but keep negations). No stemming."""
-    text = _APOS_RE.sub("", text)
-    text = _EMOJI_MODIFIERS_RE.sub("", text)
-    return [t for t in _TOKEN_RE.findall(text) if t not in STOPWORDS]
-
 
 print("  normalize(): lowercase, remove URLs, 'soooo' -> 'soo'")
 print(f"  tokenize() : words + emoji, remove {len(STOPWORDS)} English/Tagalog stopwords,")
@@ -523,6 +438,8 @@ print(grid.pivot(index="features", columns="model", values="macro_f1_mean").roun
 part("Part 6 - Final model and test-set evaluation")
 
 final_model = candidates[best_name][1]().fit(X_train, y_train)      # train on ALL training data
+import joblib
+joblib.dump(final_model, OUT_DIR / "final_model.joblib")
 vec, clf = final_model.named_steps["vec"], final_model.named_steps["clf"]
 print(f"  Model: {best_name}")
 print(f"  Vectorizer: {type(vec).__name__}(ngram_range={vec.ngram_range}, preprocessor=normalize, "
@@ -990,34 +907,12 @@ DATASET_OUT.mkdir(parents=True, exist_ok=True)
 # --------------------------------------------------------------------------
 # 1. Predictions
 # --------------------------------------------------------------------------
-predictions = test[
-    [
-        "Branch",
-        "rating",
-        "sentiment",
-        "text_clean",
-        "is_short",
-        "rider_blamed",
-    ]
-].copy()
+predictions = df[["uuid", "StoreId", "Branch", "City", "rating", "sentiment",
+                  "text_clean", "is_short", "rider_blamed", "branch_usable"]].copy()
 
-predictions["predicted"] = y_pred
-predictions["review_date"] = pd.Timestamp("2025-04-18")
-
-date_candidates = [
-    "review_date",
-    "reviewDate",
-    "date",
-    "created_at",
-    "timestamp",
-    "at",
-    "time",
-]
-
-for column in date_candidates:
-    if column in test.columns:
-        predictions["review_date"] = test[column].values
-        break
+predictions["predicted"] = final_model.predict(df["text_clean"].to_numpy())
+predictions["split"] = np.where(df.index.isin(test_idx), "test", "train")
+predictions["review_date"] = df["createdAt"].values   # real date
 
 predictions.to_csv(
     DASHBOARD_OUT / "predictions.csv",

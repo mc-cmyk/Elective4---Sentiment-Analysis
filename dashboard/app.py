@@ -384,7 +384,8 @@ with tabs[4]:
     st.caption("Developer view: how the sentiment model was chosen and how well it does. "
                "Uses the full held-out test set; the sidebar filters don't apply here.")
     best = cv[cv["is_best"]].iloc[0]
-    y, p = reviews["sentiment"], reviews["predicted"]
+    test_rows = reviews[reviews["split"] == "test"]
+    y, p = test_rows["sentiment"], test_rows["predicted"]    
     acc = (y == p).mean()
     majority = (y == y.value_counts().idxmax()).mean()
     per_class = []
@@ -457,8 +458,8 @@ with tabs[4]:
         fig.update_xaxes(showgrid=False)
         st.plotly_chart(style_fig(fig, 360))
 
-    short = reviews["is_short"].astype(bool)
-    st.warning(
+        short = test_rows["is_short"].astype(bool)    
+        st.warning(
         f"**Why Neutral scores poorly (F1 {per_class.loc[1, 'F1']:.2f}).** Ratings are U-shaped: "
         "most customers give 1 or 5 stars, so only ~10% of reviews are 3-star Neutral. "
         "A 3-star review's text usually reads as mildly positive or mildly negative "
